@@ -19,6 +19,7 @@ config/name="Hard Enduro"
 config/description="Mobile technical trail climbing. M0 is unexecuted: this tree carries the specification, its tooling, the test harness and the throwaway M0.1 control prototype."
 ; M0.1 branch only: the throwaway control prototype is the entry scene.
 run/main_scene="res://src/m0/m0_gym.tscn"
+run/main_scene.m02="res://src/m0/m02_gyro_logger.tscn"
 config/features=PackedStringArray("4.4", "Mobile")
 
 [display]

@@ -1,0 +1,14 @@
+[
+  {"platform": "Android", "attitude": 1, "gravity": null, "lateral_mps2": 0.0},
+  {"platform": "Android", "attitude": 2, "gravity": null, "lateral_mps2": 0.0},
+  {"platform": "Android", "attitude": 3, "gravity": null, "lateral_mps2": 0.0},
+  {"platform": "Android", "attitude": 4, "gravity": null, "lateral_mps2": 0.0},
+  {"platform": "Android", "attitude": 5, "gravity": null, "lateral_mps2": 6.94},
+  {"platform": "Android", "attitude": 6, "gravity": null, "lateral_mps2": 6.94},
+  {"platform": "iOS", "attitude": 1, "gravity": null, "lateral_mps2": 0.0},
+  {"platform": "iOS", "attitude": 2, "gravity": null, "lateral_mps2": 0.0},
+  {"platform": "iOS", "attitude": 3, "gravity": null, "lateral_mps2": 0.0},
+  {"platform": "iOS", "attitude": 4, "gravity": null, "lateral_mps2": 0.0},
+  {"platform": "iOS", "attitude": 5, "gravity": null, "lateral_mps2": 6.94},
+  {"platform": "iOS", "attitude": 6, "gravity": null, "lateral_mps2": 6.94}
+]
