@@ -1,0 +1,38 @@
+# Normalise line endings on checkout/commit so Windows and Linux produce identical bytes.
+* text=auto
+
+# Explicit text types: always LF in the repository and in the working tree.
+*.gd      text eol=lf
+*.tscn    text eol=lf
+*.tres    text eol=lf
+*.godot   text eol=lf
+*.cfg     text eol=lf
+*.md      text eol=lf
+*.json    text eol=lf
+*.py      text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.sh      text eol=lf
+*.csv     text eol=lf
+
+# Generated artifacts: LF, regenerated, never hand-edited.
+docs/generated/*.md  text eol=lf
+docs/generated/*     text eol=lf
+
+# Binary assets: LFS-tracked, never diffed as text.
+*.png   filter=lfs diff=lfs merge=lfs -text
+*.jpg   filter=lfs diff=lfs merge=lfs -text
+*.psd   filter=lfs diff=lfs merge=lfs -text
+*.exr   filter=lfs diff=lfs merge=lfs -text
+*.hdr   filter=lfs diff=lfs merge=lfs -text
+*.wav   filter=lfs diff=lfs merge=lfs -text
+*.ogg   filter=lfs diff=lfs merge=lfs -text
+*.glb   filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.ttf   filter=lfs diff=lfs merge=lfs -text
+*.otf   filter=lfs diff=lfs merge=lfs -text
+
+# Keystores and export credentials are never committed, under any setting.
+*.keystore   binary
+*.jks        binary
+export_credentials.cfg  binary

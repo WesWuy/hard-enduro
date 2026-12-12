@@ -1,0 +1,9 @@
+# Documentation-rendering dependency — the ONE declared exception to the
+# stdlib-only rule for tools/*.py (04_PLATFORM.md §1.1).
+#
+# Everything CI gates on (tools/audit_spec.py, tools/lint_constants.py,
+# tools/gen_tres.py) is stdlib-only and must stay that way. This file exists
+# solely so tools/build_docs.py can emit the DOCX artifact.
+#
+# Never imported by anything that runs at package time. Never shipped.
+python-docx==1.2.0
