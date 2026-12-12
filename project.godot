@@ -1,0 +1,41 @@
+; Hard Enduro — Godot project configuration.
+;
+; Every value here is a pinned decision, not a preference. Source of authority:
+;   CLAUDE.md §1            engine, physics, tick, renderer, display
+;   docs/01_DECISIONS.md    D1 (engine pin), D2 (tick), D3 (renderer)
+;   docs/04_PLATFORM.md     §7 viewport and scaling
+;
+; Engine pin: Godot 4.4.1-stable (4.4.1.stable.official.49a5bc7b6). CI pins the same
+; patch by container image digest. Bumping it re-baselines tests/perf/ (D1).
+;
+; Cannot be pinned here: BikeRoot.continuous_cd (a per-RigidBody3D property, there is
+; no project-wide default) — see docs/DEVIATIONS.md D-009.
+
+config_version=5
+
+[application]
+
+config/name="Hard Enduro"
+config/description="Mobile technical trail climbing. M0 is unexecuted: this tree carries the specification, its tooling and the test harness only — no gameplay code."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.4", "Mobile")
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/handheld/orientation=0
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+
+common/physics_ticks_per_second=60
+common/physics_jitter_fix=0.5
+3d/physics_engine="Jolt Physics"
+3d/run_on_separate_thread=false
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"

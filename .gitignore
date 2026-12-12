@@ -1,0 +1,19 @@
+# Hard Enduro — repository ignores.
+#
+# Godot 4 import cache and editor state. `--headless --import` regenerates it;
+# committing it would put machine-specific paths under version control.
+.godot/
+
+# Scratch and partial files.
+*.tmp
+*.log
+
+# Signing material and export credentials are never committed (04_PLATFORM.md §3).
+# .gitattributes also marks these binary so they can never be diffed as text.
+export_credentials.cfg
+*.keystore
+*.jks
+
+# Python bytecode from tools/ (stdlib-only scripts; no venv, no packages).
+__pycache__/
+*.pyc

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+; The entry scene. Deliberately empty: one Node3D and nothing else.
+; M0 is unexecuted (docs/02_M0_GATE.md), so there is no bike, no trail and no script
+; in this tree. M1.1 replaces this with the real entry scene.
+;
+; Shader preprocessor `#include` lines are unsupported in .tscn files, so nothing
+; below this comment may start with a '#'.
+
+[node name="Main" type="Node3D"]
