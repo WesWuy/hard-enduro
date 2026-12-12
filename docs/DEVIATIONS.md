@@ -91,6 +91,42 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 
 ---
 
+## D-012 — The vendored test addon is not LFS-tracked
+
+**Behavior:** `.gitattributes` gains a final rule, `addons/gut/** -filter -diff -merge -text`. GUT's PNG icons and TTF fonts therefore enter version control as ordinary blobs instead of LFS objects. Every other binary asset type keeps its LFS rule.
+**Reason:** three reasons, in order of force. (1) The alternative to the exemption is stripping the binary assets out of the vendored tree, which stops it being verbatim — the GUI theme resources reference those fonts and icons, and a deleted asset is an import error, not a slimming. (2) LFS is for authored binary assets whose history is worth streaming; a pinned third-party payload is replaced wholesale on upgrade, so LFS buys nothing and adds a pointer indirection to every code review of the addon. (3) In the environment this repository was imported from, git cannot execute LFS filters at all — `git-lfs filter-process` is spawned through `sh`, which the sandbox denies — so every LFS-tracked path is uncommittable and the choice is between an explicit exemption and an addon that cannot be committed. Recorded rather than worked around silently.
+**Date:** 2026-12-12
+
+---
+
+## D-013 — Engine-generated text metadata was outside the LF rule
+
+**Behavior:** `.gitattributes` gains `*.uid`, `*.import` and `.gitignore` as explicit `text eol=lf` types. Before this, all three matched only `* text=auto` and therefore took the native line ending on checkout.
+**Reason:** this is the same defect class as D-002, found the same way — `git add` warning that LF "will be replaced by CRLF". It matters more here: a `.uid` file *is* the resource UID, so a stray CR on a Windows checkout is not cosmetic, it is a corrupted identifier for every script and asset in the tree. Godot 4.4 generates a `.uid` per script and a `.import` per imported resource, which makes these the two most numerous text files in the repository after `src/` lands.
+**Date:** 2026-12-12
+
+---
+
+## D-014 — `--check-only` is not a project-wide parse gate
+
+**Behavior:** `09_QUALITY.md` §4 and §5.1 name `godot --headless --check-only` as a static gate. CI uses `godot --headless --import --quit` and fails on parse-error lines in its log. The frozen chapter is not edited.
+**Reason:** measured on 4.4.1: without `--script`, `--check-only --quit` exits 0 on a tree containing a script that does not parse. `--import` also exits 0, so the log match is the gate.
+**Date:** 2026-12-12
+
+## D-015 — `audit_spec.py` reports failure with exit code 0
+
+**Behavior:** `tools/audit_spec.py --gates` and `--summary` exit 0 whatever their verdict. CI asserts on the verdict text (`MISMATCH`, `FAIL`). The tool is not changed.
+**Reason:** `tools/` is outside this pass except for errata and `gen_tres.py`. A CI step that trusted the exit code could never fail.
+**Date:** 2026-12-12
+
+## D-016 — `gdlint` is not wired into CI
+
+**Behavior:** `09_QUALITY.md` §4 lists `gdlint` as a hard-fail lint gate. CI does not run it. To be added when `src/` first holds GDScript (M1.1).
+**Reason:** `gdlint` comes from `gdtoolkit`, a new dependency, and this milestone allows GUT only.
+**Date:** 2026-12-12
+
+---
+
 ## Open deviations carried forward
 
-None. Everything found in this pass is either fixed above or explicitly deferred to a named milestone (D-008 → next sanctioned revision; D-009, D-010 → M1.1; D-006 → when tire and trail data acquire a normative owner).
+None. Everything found in this pass is either fixed above or explicitly deferred to a named milestone (D-008 → next sanctioned revision; D-014, D-015 → next sanctioned revision; D-016 → M1.1; D-009, D-010 → M1.1; D-006 → when tire and trail data acquire a normative owner).
