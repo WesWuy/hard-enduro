@@ -39,7 +39,7 @@ func sample(delta: float, telemetry: Dictionary) -> BikeInput:
 	else:
 		out.brake_input = Vector2(controls.brake_front, controls.brake_rear)
 	out.weight_input = _auto_weight(out, telemetry) if opts.auto_weight else controls.weight
-	out.dab_pressed = _auto_dab(out, telemetry) if opts.auto_dab else controls.dab_held
+	out.dab_pressed = controls.dab_held or (opts.auto_dab and _auto_dab(out, telemetry))
 	if opts.pop_button:
 		_apply_pop(out, delta, telemetry)
 	else:
