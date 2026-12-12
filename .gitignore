@@ -17,3 +17,6 @@ export_credentials.cfg
 # Python bytecode from tools/ (stdlib-only scripts; no venv, no packages).
 __pycache__/
 *.pyc
+
+# M0.1 test builds (M0.1_RUNBOOK.md).
+out/m0/
