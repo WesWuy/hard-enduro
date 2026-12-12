@@ -48,7 +48,7 @@ DOC_ORDER = [
     "14_CHANGELOG_v1.2.md",
 ]
 
-VERSION = "v1.3.0"
+VERSION = "v1.3.1"
 
 MONO = "Consolas"
 BODY = "Calibri"
@@ -540,11 +540,12 @@ def build(report_stale: bool) -> int:
         "v1.2.1 correction pass: 5 directives, internal consistency only — no physics changes.",
         "v1.2.2 clarity pass: language map, native-code policy, registry tranche 1.",
         "v1.3.0 tooling pass: three tools implemented, registry completed, set frozen.",
+        "v1.3.1 errata pass: decisions-count header corrected, deviation register opened.",
         "",
         "The game is GDScript on Godot 4.4. The Python in tools/ generates and",
         "audits this document; it ships nothing and runs nowhere near a device.",
         "",
-        "FROZEN v1.3.0 — any post-freeze change requires a deviations entry.",
+        f"FROZEN {VERSION} — any post-freeze change requires a deviations entry in docs/DEVIATIONS.md.",
         "",
         "This document is a BUILD ARTIFACT. The canonical source is docs/*.md.",
         "All numeric parameters are generated from config/tuning.json.",

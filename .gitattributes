@@ -1,6 +1,9 @@
 # Normalise line endings on checkout/commit so Windows and Linux produce identical bytes.
 * text=auto
 
+# This file carries the rules, so it obeys them too.
+.gitattributes  text eol=lf
+
 # Explicit text types: always LF in the repository and in the working tree.
 *.gd      text eol=lf
 *.tscn    text eol=lf
@@ -14,6 +17,7 @@
 *.yaml    text eol=lf
 *.sh      text eol=lf
 *.csv     text eol=lf
+*.txt     text eol=lf
 
 # Generated artifacts: LF, regenerated, never hand-edited.
 docs/generated/*.md  text eol=lf

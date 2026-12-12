@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "FREEZE_MANIFEST.md"
-PASS_ID = "v1.3.0"
+PASS_ID = "v1.3.1"
 
 SOURCES = [
     *sorted(p for p in (ROOT / "docs").glob("*.md") if p.name != OUT.name),
@@ -59,6 +59,24 @@ def git_present() -> bool:
         return False
 
 
+def git_tags() -> list[str]:
+    """Annotated and lightweight tags in this repository, newest first by name."""
+    try:
+        r = subprocess.run(
+            ["git", "tag", "--list"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if r.returncode != 0:
+            return []
+        tags = [line.strip() for line in r.stdout.splitlines() if line.strip()]
+        return sorted(tags, reverse=True)
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def tool_version(cmd: list[str]) -> str:
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
@@ -80,7 +98,7 @@ def build_manifest() -> str:
     ]
 
     lines = [
-        "# FREEZE MANIFEST — Hard Enduro Spec v1.3.0",
+        f"# FREEZE MANIFEST — Hard Enduro Spec {PASS_ID}",
         "",
         f"**Pass ID:** {PASS_ID}  ",
         f"**Frozen:** {dt.date.today().isoformat()}  ",
@@ -89,31 +107,44 @@ def build_manifest() -> str:
         "",
         "This is the reference point for post-freeze change. Any difference between a",
         "listed hash and the file on disk is either a sanctioned change (which requires",
-        "a deviations entry in `14_CHANGELOG_v1.2.md` and a version bump) or unauthorised",
+        "a deviations entry in `docs/DEVIATIONS.md` and a version bump) or unauthorised",
         "drift (which is a defect).",
         "",
         "---",
         "",
-        "## ⚠ Standing blocker: this workspace is NOT a git repository",
+        "## Version control",
         "",
     ]
 
     if git_present():
+        tags = git_tags()
         lines += [
-            "Git **is** present. Tag `v1.3.0` should be created:",
+            "**The standing blocker recorded at v1.2.1–v1.3.0 is CLOSED.** This workspace",
+            "is a git repository: `git rev-parse --is-inside-work-tree` succeeds, the frozen",
+            "set is history, and the freeze is tagged.",
             "",
-            "```",
-            "git add -A && git commit -m \"Hard Enduro spec v1.3.0 — freeze\"",
-            "git tag -a v1.3.0 -m \"Agent handover freeze\"",
-            "```",
+            "| Tag | Meaning |",
+            "| --- | --- |",
+        ]
+        for tag in tags:
+            meaning = "frozen import of the set" if tag == "v1.3.0" else "post-freeze errata + register"
+            lines.append(f"| `{tag}` | {meaning} |")
+        if not tags:
+            lines.append("| *(none)* | repository has no tags — the freeze is not marked |")
+        lines += [
+            "",
+            "The `.gitattributes` mandate (`04_PLATFORM.md` §2.1) is now enforceable, and the",
+            "`git diff --exit-code` reproducibility gates in `09_QUALITY.md` §4 can run.",
+            "This manifest remains the second, independent integrity check: a hash mismatch",
+            "means a normative source changed without a `docs/DEVIATIONS.md` entry.",
             "",
         ]
     else:
         lines += [
-            "`git rev-parse --is-inside-work-tree` fails: this workspace is not under",
+            "`git rev-parse --is-inside-work-tree` fails: this workspace is **not** under",
             "version control. Consequences, stated plainly:",
             "",
-            "- **No `v1.3.0` tag exists**, because there is nothing to tag.",
+            "- **No tag exists**, because there is nothing to tag.",
             "- There is no history, so the changelog is the *only* record of how this",
             "  specification reached its current state.",
             "- The `.gitattributes` mandate (`04_PLATFORM.md` §2.1) is written but",
@@ -121,11 +152,9 @@ def build_manifest() -> str:
             "  the `git diff --exit-code` reproducibility gates all assume a repo.",
             "- `git diff --exit-code` checks in `09_QUALITY.md` §4 cannot run.",
             "",
-            "**This has been the standing blocker since v1.2.1 and it is not resolved by",
-            "freezing.** The freeze manifest is the mitigation: it provides a hash-based",
-            "integrity check that survives the absence of history. Initialising a repo",
-            "and creating the tag is the first action of Phase One, before any `src/`",
-            "file is written.",
+            "**The freeze manifest is the mitigation:** it provides a hash-based integrity",
+            "check that survives the absence of history. Initialising a repo and creating",
+            "the tag is the first action of Phase One, before any `src/` file is written.",
             "",
         ]
 
@@ -139,7 +168,7 @@ def build_manifest() -> str:
         f"| OS | {platform.system()} {platform.release()} |",
         f"| Python | {sys.version.split()[0]} |",
         f"| git repository | {'yes' if git_present() else 'NO'} |",
-        f"| Documented engine pin | Godot 4.4.x-stable (not installed in this workspace) |",
+        f"| Documented engine pin | Godot 4.4.1-stable — project.godot + CI image digest |",
         "",
         "---",
         "",

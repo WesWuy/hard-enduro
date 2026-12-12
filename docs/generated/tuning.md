@@ -1,6 +1,6 @@
 # A — Generated Parameter Tables
 
-Generated from `config/tuning.json` **v1.3.0** by `tools/build_docs.py`. DO NOT EDIT.
+Generated from `config/tuning.json` **v1.3.1** by `tools/build_docs.py`. DO NOT EDIT.
 
 `tuning.json` is the only authority for every constant in this project. If a value appears in prose anywhere in this document set, the value in this appendix wins.
 

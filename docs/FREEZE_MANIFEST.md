@@ -1,35 +1,31 @@
-# FREEZE MANIFEST — Hard Enduro Spec v1.3.0
+# FREEZE MANIFEST — Hard Enduro Spec v1.3.1
 
-**Pass ID:** v1.3.0  
+**Pass ID:** v1.3.1  
 **Frozen:** 2026-12-12  
-**Files hashed:** 27 normative sources  
+**Files hashed:** 28 normative sources  
 **Algorithm:** SHA-256  
 
 This is the reference point for post-freeze change. Any difference between a
 listed hash and the file on disk is either a sanctioned change (which requires
-a deviations entry in `14_CHANGELOG_v1.2.md` and a version bump) or unauthorised
+a deviations entry in `docs/DEVIATIONS.md` and a version bump) or unauthorised
 drift (which is a defect).
 
 ---
 
-## ⚠ Standing blocker: this workspace is NOT a git repository
+## Version control
 
-`git rev-parse --is-inside-work-tree` fails: this workspace is not under
-version control. Consequences, stated plainly:
+**The standing blocker recorded at v1.2.1–v1.3.0 is CLOSED.** This workspace
+is a git repository: `git rev-parse --is-inside-work-tree` succeeds, the frozen
+set is history, and the freeze is tagged.
 
-- **No `v1.3.0` tag exists**, because there is nothing to tag.
-- There is no history, so the changelog is the *only* record of how this
-  specification reached its current state.
-- The `.gitattributes` mandate (`04_PLATFORM.md` §2.1) is written but
-  **unenforceable here**: line-ending normalisation, LFS tracking and
-  the `git diff --exit-code` reproducibility gates all assume a repo.
-- `git diff --exit-code` checks in `09_QUALITY.md` §4 cannot run.
+| Tag | Meaning |
+| --- | --- |
+| `v1.3.0` | frozen import of the set |
 
-**This has been the standing blocker since v1.2.1 and it is not resolved by
-freezing.** The freeze manifest is the mitigation: it provides a hash-based
-integrity check that survives the absence of history. Initialising a repo
-and creating the tag is the first action of Phase One, before any `src/`
-file is written.
+The `.gitattributes` mandate (`04_PLATFORM.md` §2.1) is now enforceable, and the
+`git diff --exit-code` reproducibility gates in `09_QUALITY.md` §4 can run.
+This manifest remains the second, independent integrity check: a hash mismatch
+means a normative source changed without a `docs/DEVIATIONS.md` entry.
 
 ---
 
@@ -38,9 +34,9 @@ file is written.
 | Fact | Value |
 | --- | --- |
 | OS | Windows 11 |
-| Python | 3.12.14 |
-| git repository | NO |
-| Documented engine pin | Godot 4.4.x-stable (not installed in this workspace) |
+| Python | 3.12.10 |
+| git repository | yes |
+| Documented engine pin | Godot 4.4.1-stable — project.godot + CI image digest |
 
 ---
 
@@ -48,8 +44,8 @@ file is written.
 
 | File | Bytes | SHA-256 |
 | --- | --- | --- |
-| `docs/00_HANDOVER.md` | 12,985 | `a0b9c886cb42bf99732566d9ed03c3ec04a399e62164501b045fc94c4e46b2db` |
-| `docs/01_DECISIONS.md` | 11,392 | `0232ed2bd75a6692a8807f484302d841fd1576eb6dc682fb6303eb181b9f242f` |
+| `docs/00_HANDOVER.md` | 13,201 | `cb18fee6b437c73bbf0e9658a0fa2d6fe7e20fd08cb9ea4b8fcc64bea5047e75` |
+| `docs/01_DECISIONS.md` | 11,404 | `34e627428c7fb40385babc750f8a73154f760811e79fd779875103d0fa2323f5` |
 | `docs/02_M0_GATE.md` | 8,215 | `49eeb53b8c1e156deb14c5a37d0fa480a5acf6886e04217f2f585357d4f86cb3` |
 | `docs/03_CONTROLS.md` | 12,206 | `1599135b7d98e1292718187b35534e017f0e8eb063dd7bc5ffbf925efa990cc6` |
 | `docs/04_PLATFORM.md` | 13,375 | `37f8480b808a786e196f885ea06c4550178e3373eb42cbde9565b051b65ad3b9` |
@@ -63,24 +59,25 @@ file is written.
 | `docs/12_ART_STANDARD.md` | 13,673 | `327ee7e757ef241be770a4242b92c98290fa789daa14077763802377d760f1a3` |
 | `docs/13_FTUE.md` | 7,687 | `4f9eebc292c384234b37ac624e9f1c6ade1c1a8505a734253682f4cce6f85370` |
 | `docs/14_CHANGELOG_v1.2.md` | 38,417 | `e8f3262de022ec36c5c2f2b3457c2b528807daa8bfafbeeeea7ff1819f6e7e2e` |
+| `docs/DEVIATIONS.md` | 10,097 | `2f3969a07d95492f2c4fdcb7d6e8feb3373883a869ee472e120af4c5ef63912d` |
 | `docs/generated/param_audit.md` | 13,908 | `1f9163b3bd745a6754910c3d87aa6dec8e25d9d65d61bc9185ad57c6c9b84543` |
-| `docs/generated/tuning.md` | 35,602 | `e66694696953c2d2b592699da93458b536e51c1e9edd370fb818b815b81aac4a` |
+| `docs/generated/tuning.md` | 35,602 | `5e6e21f83eeaf19483a2cbc6de092e0e7da5819c1d59cd4a437afaaec8d58138` |
 | `tools/audit_spec.py` | 20,646 | `a5800b26228d6266452ff34e9bde5e7b54422a914d55ac7c778f1ca2e30ee3c5` |
-| `tools/build_docs.py` | 23,462 | `7c4d3e7fe5c064880373f3cf7ad2f9aec46cb3bb3f957074b1da00618dd6d05e` |
+| `tools/build_docs.py` | 23,580 | `ad0f277403d4185ce77e80b2112bbbb0ca020988d899c1004d55bb701416bf9f` |
 | `tools/derive_tuning.py` | 11,784 | `f47b2336d0d39188f28fe85757a35c12fadfa1b16176cbb72bb03e87185cba40` |
 | `tools/economy_sim.py` | 7,739 | `d51e342dd3e2915859773772e3f67c3e99829553fb520ed1236a4ad1b099a8fe` |
-| `tools/freeze_manifest.py` | 7,551 | `a83ec462d1bf4190755952a27328ee219446635e40a2bf4a4ae668a6da8f8b45` |
+| `tools/freeze_manifest.py` | 8,720 | `8e2703b79459707e8f9c00d11f53781b1e4277c2b7e382c1d6447c9aacc02e85` |
 | `tools/lint_constants.py` | 10,819 | `262185a68a3a873511a10ce37a9280abe86b1c8d39cae297efc7d4874273d291` |
 | `tools/requirements-docs.txt` | 436 | `a7b447c1efb831aaa8e2bcc78840bf3dc9e43024f4294d508ce8d5eefad06e80` |
 | `CLAUDE.md` | 7,967 | `03660b81e76052ccd157cb28ef064f3ef8ce924673485f5d08ae5962c108561c` |
-| `config/tuning.json` | 50,797 | `ef674cfe1f21961ad4c1e0f44be59691f85db878225ffc56cf1dfc3df6470a29` |
-| `.gitattributes` | 1,253 | `45ba449db6d7fc8b48907614e402f6fe1523a461e2e7abc86165c5fa710a5d33` |
+| `config/tuning.json` | 50,797 | `27ab12d801c70c4b88b45110fb4cef75dec4aea37f553e9e947fec8f65ffd75c` |
+| `.gitattributes` | 1,357 | `aef94ae8e8be96b4b1ab5b72b14c61090824cb1cd3a3b292f01182eb458059ac` |
 
 ## Build artifacts (informational — deterministic products of the sources)
 
 | File | Bytes | SHA-256 |
 | --- | --- | --- |
-| `out/Hard-Enduro-Spec-v1.3.0.docx` | 208,960 | `56254c7525aad4c33fa8d9e21c498a6b32b65a9494377704ded0be1f85a3c867` |
+| `out/Hard-Enduro-Spec-v1.3.1.docx` | 209,094 | `98c3e540d827a22b5230bf788adcc503ae3b62129eb0179a843572441ba6dc1c` |
 
 ---
 

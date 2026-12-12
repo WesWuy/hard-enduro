@@ -1,6 +1,6 @@
 # 01 — Binding Engineering Decisions
 
-Seven decisions. Each one resolves an ambiguity that would otherwise let an agent choose wrongly. **These override any conflicting text in this doc set or in the v1.0 GDD.** If you find a conflict, this page wins and the conflicting text is a bug to be reported.
+Nine decisions, **D1–D9**. Each one resolves an ambiguity that would otherwise let an agent choose wrongly. **These override any conflicting text in this doc set or in the v1.0 GDD.** If you find a conflict, this page wins and the conflicting text is a bug to be reported.
 
 ---
 

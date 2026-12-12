@@ -1,14 +1,15 @@
 # 00 — Handover Guide
 
 **Project:** Hard Enduro — mobile technical trail climbing (Godot 4.4.x)
-**Doc set version:** 1.3.0
-**Status:** **FROZEN v1.3.0** — Phase One construction may proceed upon M0 closure (`docs/02_M0_GATE.md`). Any post-freeze change requires a deviations entry and a version bump.
-**Supersedes:** `Hard Enduro Game - GDD & Technical Architecture.docx` (v1.0); this set (v1.1, v1.2.0, v1.2.1, v1.2.2)
+**Doc set version:** 1.3.1
+**Status:** **FROZEN v1.3.1** — Phase One construction may proceed upon M0 closure (`docs/02_M0_GATE.md`). Any post-freeze change requires a deviations entry in `DEVIATIONS.md` and a version bump.
+**Supersedes:** `Hard Enduro Game - GDD & Technical Architecture.docx` (v1.0); this set (v1.1, v1.2.0, v1.2.1, v1.2.2, v1.3.0)
 **Freeze manifest:** `docs/FREEZE_MANIFEST.md` — SHA-256 of every file in the set.
 **v1.2 changes:** see `14_CHANGELOG_v1.2.md` — thirteen directives, five flagged conflicts, one question answered.
 **v1.2.1 corrections:** see `14_CHANGELOG_v1.2.md` §9 — internal-consistency repair only, no physics changes.
 **v1.2.2 clarity pass:** see §10 — the stack's language map, the native-code policy, and registry tranche 1.
 **v1.3.0 tooling & freeze:** see §11 — three tools implemented, registry completed, C7/C10 closed.
+**v1.3.1 errata:** see `DEVIATIONS.md` — decisions-count header corrected, deviation register opened, repository under version control. No physics, tuning or gate value changed.
 **The game is GDScript on Godot 4.4. The Python under `tools/` generates and audits this document and never ships.** See `04_PLATFORM.md` §1.1.
 
 ---
@@ -19,7 +20,7 @@ This is a specification, not a tutorial. Read in this order:
 
 | Order | File | Why |
 |---|---|---|
-| 1 | `01_DECISIONS.md` | Binding. Seven decisions that override any conflicting text anywhere else. Read before writing code. |
+| 1 | `01_DECISIONS.md` | Binding. Nine decisions (D1–D9) that override any conflicting text anywhere else. Read before writing code. |
 | 2 | `02_M0_GATE.md` | Nothing gets built until M0 closes. Four spikes, four days, discardable code. |
 | 3 | `03_CONTROLS.md` | The control scheme is the product. Channel budget lives here. |
 | 4 | `04_PLATFORM.md` | Engine, renderer, device tiers, latency and thermal budgets. |
