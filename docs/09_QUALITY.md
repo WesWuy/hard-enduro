@@ -155,7 +155,7 @@ The declared counts in §3, the additions in §3.1, and the backfills in §3.2 m
 | Parse | `godot --headless --check-only` | hard fail |
 | Lint | `gdlint` | hard fail on errors, warn on style |
 | No `center_of_mass` writes outside `_ready()` | grep | hard fail |
-| No numeric literal matching a `tuning.json` parameter name | `tools/lint_constants.py` | warning; 3 warnings in one diff = fail |
+| No numeric literal matching a `tuning.json` parameter name (integer subscript indices such as `a[3]` and size/arity checks such as `size() != 3`, `len(a) == 4` are excluded) | `tools/lint_constants.py` | warning; 3 warnings in one diff = fail |
 | Numeric parameter not present in `_parameter_registry` | `tools/lint_constants.py` | hard fail — **all vintages, no carve-out since v1.3.0** |
 | Derived annotation drift > 1% | `tools/derive_tuning.py --check` | hard fail |
 | Gate census / exit blocks / parameter sweep | `tools/audit_spec.py` | hard fail |

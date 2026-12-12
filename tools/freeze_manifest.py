@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "FREEZE_MANIFEST.md"
-PASS_ID = "v1.3.2"
+PASS_ID = "v1.3.3"
 
 SOURCES = [
     *sorted(p for p in (ROOT / "docs").glob("*.md") if p.name != OUT.name),

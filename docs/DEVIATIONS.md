@@ -1,7 +1,7 @@
 # DEVIATIONS — post-freeze change register
 
 **Opened:** 2026-12-12, at set version **1.3.1**.
-**Register version:** 1.3.3. (The set stays 1.3.2: D-018 to D-030 change no specification text.)
+**Register version:** 1.3.3. (Set 1.3.3: D-018 to D-030 accepted and applied.)
 
 The specification set is FROZEN (`00_HANDOVER.md`). A post-freeze change is authorised only when it is
 
@@ -115,7 +115,7 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 
 ## D-015 — `audit_spec.py` reports failure with exit code 0
 
-**Behavior:** `tools/audit_spec.py --gates` and `--summary` exit 0 whatever their verdict. CI asserts on the verdict text (`MISMATCH`, `FAIL`). The tool is not changed.
+**Behavior:** `tools/audit_spec.py --gates` and `--summary` exit 0 whatever their verdict. CI asserts on the verdict text (`MISMATCH`, `FAIL`).
 **Reason:** `tools/` is outside this pass except for errata and `gen_tres.py`. A CI step that trusted the exit code could never fail.
 **Date:** 2026-12-12
 
@@ -137,65 +137,73 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 
 ## D-018 — Task brief and specification disagree on D1 / D2
 
-**Behavior:** The M0.1 task brief named D1 as stick steering and D2 as gyro. `03_CONTROLS.md` §3 and the decision rule in `02_M0_GATE.md` make D1 the gyro variant. The build follows the specification. The frozen text is not changed; awaiting a human decision.
+**Behavior:** The M0.1 task brief named D1 as stick steering and D2 as gyro. `03_CONTROLS.md` §3 and the decision rule in `02_M0_GATE.md` make D1 the gyro variant. The build follows the specification.
 **Reason:** `CLAUDE.md` is canonical, then the frozen set; rule 3 of the decision rule names D₁ against gyro variant A and is meaningless with the names swapped.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `02_M0_GATE.md` M0.1 and `03_CONTROLS.md` §3 verified, no change: both already give D₁ gyro, D₂ thumbstick.
 
 ---
 
 ## D-019 — `pop_rev_scale` can fail `AT-WHL-01`
 
-**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). `05_PHYSICS.md` §7 scales the pop couple by `clamp(…, 0.5, 1.0)`, giving 900 Nm near `clutch_pop_min_rpm`. §7.2 and `AT-WHL-05` show 900 Nm cannot lift the front axle, while `AT-WHL-01` requires a lift at ≥ 5500 RPM. The prototype applies the full couple. The frozen text is not changed; awaiting a human decision.
+**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). `05_PHYSICS.md` §7 scales the pop couple by `clamp(…, 0.5, 1.0)`, giving 900 Nm near `clutch_pop_min_rpm`. §7.2 and `AT-WHL-05` show 900 Nm cannot lift the front axle, while `AT-WHL-01` requires a lift at ≥ 5500 RPM. The prototype applies the full couple.
 **Reason:** A gate test contradicting the specification is a stop-and-report condition (`CLAUDE.md` §5).
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `05_PHYSICS.md` §7.2.
 
 ---
 
 ## D-020 — The full pop couple loops the bike
 
-**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). With the 1800 Nm couple applied as written, a scripted pop into the 12″ log ended inverted (roll 178°, pitch 88°). The prototype adds a wheelie limiter at the §7.2 lift angle (25.3°). Its peak pitch was 29.4° over the log, above the `AT-WHL-04` 3° overshoot bound, and 21.6° from a crawl on flat ground, short of the lift angle. The frozen text is not changed; awaiting a human decision.
+**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). With the 1800 Nm couple applied as written, a scripted pop into the 12″ log ended inverted (roll 178°, pitch 88°). The prototype adds a wheelie limiter at the §7.2 lift angle (25.3°). Its peak pitch was 29.4° over the log, above the `AT-WHL-04` 3° overshoot bound, and 21.6° from a crawl on flat ground, short of the lift angle.
 **Reason:** The limiter is prototype behaviour with no basis in the specification and must not reach M1.2 unreviewed.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `05_PHYSICS.md` §7.2, pitch limiter.
 
 ---
 
 ## D-021 — Balance equation sign, and PD control alone cannot pass `AT-BAL-01`
 
-**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). `05_PHYSICS.md` §3.2 writes `− G·sin θ`; gravity is destabilising, so the term is `+`. A PD controller then settles at Kp/(Kp − G) × target, about 2.5 × for `assist` (derived, not measured). The prototype adds gravity feed-forward. The frozen text is not changed; awaiting a human decision.
+**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). `05_PHYSICS.md` §3.2 writes `− G·sin θ`; gravity is destabilising, so the term is `+`. A PD controller then settles at Kp/(Kp − G) × target, about 2.5 × for `assist` (derived, not measured). The prototype adds gravity feed-forward.
 **Reason:** `AT-BAL-01` requires steady-state error under 3° at 42°, which the controller as written cannot meet.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `05_PHYSICS.md` §3.2 and §5.2.
 
 ---
 
 ## D-022 — Yaw torque alone barely turns the bike
 
-**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). §6 commands a yaw torque with no front steering angle; the lateral tyre forces cancel it and the scripted bike barely turned at 20° of lean. The prototype steers the front contact by `atan(wheelbase × target_yaw_rate / speed)`, clamped to 35°. The frozen text is not changed; awaiting a human decision.
+**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). §6 commands a yaw torque with no front steering angle; the lateral tyre forces cancel it and the scripted bike barely turned at 20° of lean. The prototype steers the front contact by `atan(wheelbase × target_yaw_rate / speed)`, clamped to 35°.
 **Reason:** `AT-STE-01` measures steady yaw rate against the analytic target.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `05_PHYSICS.md` §6, §2.2, §2.3.
 
 ---
 
 ## D-023 — Rider weight force double-counts the rider
 
-**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). §8 applies `rider_mass × 9.81` downward, but `total_mass_kg = 180` already includes the 75 kg rider. The prototype applies the weight shift as a pure couple. The frozen text is not changed; awaiting a human decision.
+**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). §8 applies `rider_mass × 9.81` downward, but `total_mass_kg = 180` already includes the 75 kg rider. The prototype applies the weight shift as a pure couple.
 **Reason:** Adding the force as written changes total weight by 736 N and every load-derived value with it.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `05_PHYSICS.md` §8.
 
 ---
 
 ## D-024 — The five pipeline inputs cannot carry the control scheme
 
-**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). The named inputs have no dab signal. The prototype adds `dab_pressed`, makes `brake_input` a (front, rear) pair, and reads `clutch_pop_pressed` as a held level whose release is the pop. The frozen text is not changed; awaiting a human decision.
+**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). The named inputs have no dab signal. The prototype adds `dab_pressed`, makes `brake_input` a (front, rear) pair, and reads `clutch_pop_pressed` as a held level whose release is the pop.
 **Reason:** `05_PHYSICS.md` §2 and `02_M0_GATE.md` define the substitution boundary; an incomplete contract is an abstraction leak, which the gate calls a finding.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `05_PHYSICS.md` §2.2, §2.3; `03_CONTROLS.md` §2.
 
 ---
 
 ## D-025 — `pivot_slide_mu_mult` has no effect through the friction budget
 
-**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). The budget is `normal_load × max(μ_long, μ_lat)`, so reducing `μ_lat` on a locked rear need not reduce the cap. The prototype caps rear lateral force explicitly. The frozen text is not changed; awaiting a human decision.
+**Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). The budget is `normal_load × max(μ_long, μ_lat)`, so reducing `μ_lat` on a locked rear need not reduce the cap. The prototype caps rear lateral force explicitly.
 **Reason:** `05_PHYSICS.md` §9.2 describes a lateral grip loss that the budget as written does not produce.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `05_PHYSICS.md` §11.2 and §7.3. The `§9.2` cited above was wrong: §9.2 is suspension.
 
 ---
 
@@ -204,43 +212,56 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 **Behavior:** No orientation table exists, so variants A and D1 show `NO GYRO` and do not steer. M0.2 must run before the M0.1 tester session. No specification text is changed.
 **Reason:** `03_CONTROLS.md` §4.1 forbids a remap from first principles.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: no text change to the finding; `02_M0_GATE.md` M0.2 records that it runs before the M0.1 session.
 
 ---
 
 ## D-027 — Clean completion has no numeric definition
 
-**Behavior:** `02_M0_GATE.md` records clean completion as a boolean without defining it. The frozen text is not changed; awaiting a human decision.
+**Behavior:** `02_M0_GATE.md` records clean completion as a boolean without defining it.
 **Reason:** An acceptance criterion that cannot be expressed numerically is a specification bug (`CLAUDE.md` §5), and decision rule 4 depends on this one.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `02_M0_GATE.md` M0.1 protocol.
 
 ---
 
 ## D-028 — Proposed: the 12″ log does not exercise the POP channel
 
-**Behavior:** Scripted rides crossed the log without a pop at five of six throttle settings, and logs up to 0.56 m at four of six. A 0.45 m square step 1.5 m from the start was still crossed without a pop at three of five throttles. Proposed for `02_M0_GATE.md`: keep the 12″ log, record `pop_used` (clutch or POP fired before the front tyre touches the log) and time to clean, and apply the 60% rule to clean completions with `pop_used = Y`. **Not applied**; awaiting a human decision.
+**Behavior:** Scripted rides crossed the log without a pop at five of six throttle settings, and logs up to 0.56 m at four of six. A 0.45 m square step 1.5 m from the start was still crossed without a pop at three of five throttles. Proposed for `02_M0_GATE.md`: keep the 12″ log, record `pop_used` (clutch or POP fired before the front tyre touches the log) and time to clean, and apply the 60% rule to clean completions with `pop_used = Y`.
 **Reason:** Variant D's simplification is the pop. A course that can be passed without it cannot compare the variants on it. Changing a gate is a human decision.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `02_M0_GATE.md` M0.1 protocol and rule 4. `06_WORLD.md` §3 verified, no change.
 
 ---
 
 ## D-029 — The M0.2 attitudes cannot determine the lateral axis
 
-**Behavior:** Three of the four attitudes in `02_M0_GATE.md` §M0.2 are flat, where gravity is the same for every screen rotation; the fourth pitches toward the user. None rolls the device. The logger (branch `m0.2-gyro-spike`) records two extra attitudes, right edge 45° down in each landscape. The gate text is not changed.
+**Behavior:** Three of the four attitudes in `02_M0_GATE.md` §M0.2 are flat, where gravity is the same for every screen rotation; the fourth pitches toward the user. None rolls the device. The logger (branch `m0.2-gyro-spike`) records two extra attitudes, right edge 45° down in each landscape.
 **Reason:** `test_gyro_mapping.gd` needs a measured sideways reading; without one the deliverable cannot be produced.
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `02_M0_GATE.md` M0.2 and `03_CONTROLS.md` §4.1.
 
 ---
 
 ## D-030 — `lint_constants.py` flags array indices and arities
 
-**Behavior:** The constant lint matches any literal equal to a tuning value, so array indices (`a[3]`), index lists and size checks (`size() != 3`) count as hits, and three hits are a hard fail. On PR 3 an `r[3]` was rewritten as `r[-1]` to get under the limit, and on the M0.2 branch a size check became `is_empty()`. The tool is not changed.
+**Behavior:** The constant lint matches any literal equal to a tuning value, so array indices (`a[3]`), index lists and size checks (`size() != 3`) count as hits, and three hits are a hard fail. On PR 3 an `r[3]` was rewritten as `r[-1]` to get under the limit, and on the M0.2 branch a size check became `is_empty()`.
 **Reason:** A gate with a false-positive class invites rewrites that serve the linter. Recorded instead of left silent.
+**Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.3: `09_QUALITY.md` §4 and `tools/lint_constants.py`.
+
+---
+
+## D-031 — Wheelbase and steering clamp are not in `tuning.json`
+
+**Behavior:** `05_PHYSICS.md` §6 (D-022) takes `wheelbase` from `tuning.json`, but no such key exists; the value appears only in the §7.2 derivation (1.45 m). The ±35° clamp is likewise unregistered. No key was added.
+**Reason:** this pass may change no numeric tuning value, and tuning changes get their own PR (`CLAUDE.md` §3).
 **Date:** 2026-12-12
 
 ---
 
 ## Open deviations carried forward
 
-**Awaiting a human decision:** D-019 to D-025, D-027, D-028 (before M1.2 or the M0.1 session), D-029 (gate text).
+**Open:** D-031 (a tuning-only PR before M1.2).
 
 Everything found in this pass is either fixed above or explicitly deferred to a named milestone (D-008 → next sanctioned revision; D-014, D-015 → next sanctioned revision; D-016 → M1.1; D-009, D-010 → M1.1; D-006 → when tire and trail data acquire a normative owner).

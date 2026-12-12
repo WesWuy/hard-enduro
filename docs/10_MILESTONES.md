@@ -15,6 +15,8 @@ Detail in `02_M0_GATE.md`. Blocks Phase One.
 | M0.3 | Export template alignment audit | `llvm-objdump` result recorded above |
 | M0.4 | Kill gates | Signed acknowledgement |
 
+**M0.1 protocol (v1.3.3):** clean = finish reached, 0 resets, no crash (D-027); the 60% rule counts `pop_used = Y` attempts only, with `n_min = 2 × testers` (D-028). `02_M0_GATE.md` is the authority.
+
 **M0.3 result: `________________` (fill in before Phase One).**
 
 ---
@@ -43,6 +45,18 @@ Detail in `02_M0_GATE.md`. Blocks Phase One.
 | `suspension.gd` | derived spring/damper/bump-stop, 0.35 strut blend |
 | `bike_controller.gd` | balance presets, contact-normal roll reference, degenerate guard |
 | `bike.tscn` | CoM at origin, `contact_monitor`, probes |
+
+**Accepted amendments, build inputs (v1.3.3).** Those touching the pop and friction are built here and gated at M1.3.
+
+| Deviation | Amendment | Spec |
+|---|---|---|
+| D-019 | `pop_rev_scale` floor 0.8 | `05_PHYSICS.md` §7.2 |
+| D-020 | pitch limiter at 25.3°, bound 28.3° | §7.2 |
+| D-021 | gravity sign and feed-forward | §3.2 |
+| D-022 | front steering angle | §6 |
+| D-023 | rider weight as a pure couple | §8 |
+| D-024 | six typed inputs; `WheelState.steer_angle` | §2.2, §2.3 |
+| D-025 | rear lateral cap on lock | §11.2 |
 
 **Exit:** `AT-SUS-01..04`, `AT-BAL-01..04`, `AT-REF-01..04`.
 

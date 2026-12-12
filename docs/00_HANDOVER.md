@@ -1,8 +1,8 @@
 # 00 — Handover Guide
 
 **Project:** Hard Enduro — mobile technical trail climbing (Godot 4.4.x)
-**Doc set version:** 1.3.2
-**Status:** **FROZEN v1.3.2** — Phase One construction may proceed upon M0 closure (`docs/02_M0_GATE.md`). Any post-freeze change requires a deviations entry in `DEVIATIONS.md` and a version bump.
+**Doc set version:** 1.3.3
+**Status:** **FROZEN v1.3.3** — Phase One construction may proceed upon M0 closure (`docs/02_M0_GATE.md`). Any post-freeze change requires a deviations entry in `DEVIATIONS.md` and a version bump.
 **Supersedes:** `Hard Enduro Game - GDD & Technical Architecture.docx` (v1.0); this set (v1.1, v1.2.0, v1.2.1, v1.2.2, v1.3.0)
 **Freeze manifest:** `docs/FREEZE_MANIFEST.md` — SHA-256 of every file in the set.
 **v1.2 changes:** see `14_CHANGELOG_v1.2.md` — thirteen directives, five flagged conflicts, one question answered.
@@ -11,6 +11,7 @@
 **v1.3.0 tooling & freeze:** see §11 — three tools implemented, registry completed, C7/C10 closed.
 **v1.3.1 errata:** see `DEVIATIONS.md` — decisions-count header corrected, deviation register opened, repository under version control. No physics, tuning or gate value changed.
 **v1.3.2 record:** see `DEVIATIONS.md` D-017 — M0.3 failed; export template rebuild moved to Phase Two.
+**v1.3.3 amendments:** see `DEVIATIONS.md` D-018 to D-030 — M0.1 findings accepted: balance feed-forward, pop floor and pitch limiter, front steering, rider couple, input contract, rear lock cap, M0.1 and M0.2 protocol, lint carve-out. No tuning value or AT gate changed.
 **The game is GDScript on Godot 4.4. The Python under `tools/` generates and audits this document and never ships.** See `04_PLATFORM.md` §1.1.
 
 ---

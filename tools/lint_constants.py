@@ -9,6 +9,9 @@ Rules enforced (09_QUALITY.md section 4):
   (b) HARD FAIL — a numeric parameter in tuning.json with no entry in
       _parameter_registry (unit, owner, authority class, since).
 
+Rule (a) also ignores integer subscript indices (a[3]) and size/arity checks
+(size() != 3, len(a) == 4).
+
 Excluded by design: tests/, tools/, docs/generated/. Tests deliberately embed
 expected values; the tooling is not game code; generated tables are derived.
 
@@ -42,6 +45,10 @@ TRIVIAL = {0.0, 1.0, 2.0}
 NUM_LITERAL = re.compile(r"(?<![\w.])(\d+\.\d+|\.\d+|\d+)(?![\w.])")
 LINE_COMMENT = re.compile(r"#.*$")
 STRING_LIT = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'')
+# Structure, not tuning values (DEVIATIONS.md D-030): a bare integer subscript,
+# and the number a size/arity check compares against.
+SUBSCRIPT_INDEX = re.compile(r"(?<=[\w)\]])\[\s*\d+\s*\]")
+SIZE_CHECK = re.compile(r"(\.size\(\)|\blen\([^()]*\))(\s*(?:==|!=|<=|>=|<|>)\s*)\d+(?![\w.])")
 
 
 # --------------------------------------------------------------------------- #
@@ -79,7 +86,9 @@ def build_value_index(tuning) -> dict[float, list[str]]:
 
 def strip_noise(line: str) -> str:
     line = STRING_LIT.sub('""', line)
-    return LINE_COMMENT.sub("", line)
+    line = LINE_COMMENT.sub("", line)
+    line = SUBSCRIPT_INDEX.sub("[]", line)
+    return SIZE_CHECK.sub(r"\1\2N", line)
 
 
 def scan_gd_file(path: Path, index: dict[float, list[str]]):
@@ -185,7 +194,11 @@ def selftest() -> int:
         "suspension": {"front": {"spring_stiffness_n_per_m": 6800.0}},
         "surfaces": {"TACKY_LOAM": {"mu_longitudinal": 1.15}},
         "economy": {"prices": {"pack": 2.99}},
+        "art": {"lut_count": 3},
+        "rider_input": {"max_lean_angle_deg": 42.0},
         "_parameter_registry": {
+            "art.lut_count": {},
+            "rider_input.max_lean_angle_deg": {},
             "suspension.front.spring_stiffness_n_per_m": {},
             "surfaces.TACKY_LOAM.mu_longitudinal": {},
             "economy.prices.pack": {},
@@ -207,6 +220,12 @@ def selftest() -> int:
             ("false positive B: inside a comment", "# the fork is 6800.0 newtons per metre\n", False),
             ("false positive C: inside a string literal", 'var label := "6800.0"\n', False),
             ("false positive D: trivial values", "var a = 0.0\nvar b = 1.0\nvar c = 2.0\n", False),
+            ("false positive E: subscript index", "var x = r[3] - r[1]\n", False),
+            ("false positive F: size check", "if axis.size() != 3:\n\tpass\n", False),
+            ("false positive G: len check", "if len(axis) == 3:\n\tpass\n", False),
+            ("true positive: tuning literal in a condition", "if heading == 42.0:\n\tpass\n", True),
+            ("true positive: array literal", "var order = [3]\n", True),
+            ("true positive: literal beside an index", "var x = r[1] * 3\n", True),
         ]
 
         print("=" * 78)

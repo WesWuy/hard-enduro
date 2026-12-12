@@ -45,15 +45,26 @@ They do not read the physics body, do not call `apply_force`, and do not own tim
 
 | # | Step | Consumes | Produces |
 |---|---|---|---|
-| 1 | `read_inputs` | input provider | `target_roll`, `raw_throttle`, `brake_input`, `weight_input`, `clutch_pop_pressed` |
+| 1 | `read_inputs` | input provider | `target_roll`, `raw_throttle`, `brake_input`, `weight_input`, `clutch_pop_pressed`, `dab_pressed` |
 | 2 | `step_suspension` ×2 (front, rear) | body transform, probes | `WheelState` per wheel **and** applies normal force |
-| 3 | `step_controller` | `target_roll`, `WheelState.rear.contact_normal`, body angular velocity | `roll_torque`, `pitch_torque` |
-| 4 | `step_drivetrain` | `raw_throttle`, gear, `WheelState.rear.normal_load`, surface μ_long | `longitudinal_force`, `engine_rpm`, `wheel_omega`, `clutch_pop_active` |
+| 3 | `step_controller` | `target_roll`, `weight_input`, `dab_pressed`, `WheelState.rear.contact_normal`, body angular velocity | `roll_torque`, `pitch_torque`, `WheelState.front.steer_angle` |
+| 4 | `step_drivetrain` | `raw_throttle`, `brake_input`, `clutch_pop_pressed`, gear, `WheelState.rear.normal_load`, surface μ_long | `longitudinal_force`, `engine_rpm`, `wheel_omega`, `clutch_pop_active` |
 | 5 | `step_lateral` | slip angle per wheel, `WheelState.normal_load`, surface μ_lat, `longitudinal_force` | `lateral_force` per wheel (budget-clamped) |
 | 6 | `apply_forces` | all of the above | one `apply_force` / `apply_torque` batch |
 | 7 | `publish` | final state | telemetry for camera, HUD, audio, haptics, run manager |
 
 **Note on ordering semantics:** all forces applied during one tick are integrated together at tick end, so steps 2–6 are an *ordering of data dependencies*, not an ordering of impulses. Suspension may apply its force in step 2; the controller in step 3 still sees the resulting `normal_load`. What must never happen is step 5 reading a `longitudinal_force` that step 4 has not yet produced.
+
+**Input contract (v1.3.3, D-024).** Step 1 produces exactly six typed values. Nothing downstream reads a device.
+
+| Input | Type | Meaning |
+|---|---|---|
+| `target_roll` | float (rad) | lean demand |
+| `raw_throttle` | float [0,1] | unshaped throttle |
+| `brake_input` | Vector2 [0,1] | (front, rear). A merged brake is split by `front_brake_bias = 0.65` in the input provider |
+| `weight_input` | Vector2 [-1,1] | (lateral, fore/aft) |
+| `clutch_pop_pressed` | bool, held level | true while the clutch is held in; the release is the pop |
+| `dab_pressed` | bool | foot dab requested (manual or automatic, `03_CONTROLS.md` §2) |
 
 ### 2.3 `WheelState` — the only data contract between subsystems
 
@@ -65,13 +76,14 @@ They do not read the physics body, do not call `apply_force`, and do not own tim
 | `normal_load` | float (N) | total suspension force, clamped |
 | `compression_ratio` | float [0,1] | stroke fraction |
 | `slip_ratio` | float [0,4] | longitudinal slip |
-| `slip_angle` | float (rad) | lateral slip |
+| `slip_angle` | float (rad) | lateral slip, measured against the steered wheel heading |
+| `steer_angle` | float (rad) | front wheel steering angle (§6); always 0 on the rear |
 | `longitudinal_force` | float (N, signed) | allocated drive/brake force this tick |
 | `effective_mu_long` | float | post-slip-decay, post-compound μ |
 | `effective_mu_lat` | float | post-slip-decay, post-angle-penalty μ |
 | `wheel_omega` | float (rad/s) | wheel spin rate |
 
-Any subsystem needing data not on this list is a contract change and requires a doc update. Do not reach into another subsystem's internals.
+Rider inputs are not `WheelState` fields; they are the six values of §2.2. Any subsystem needing data not on this list is a contract change and requires a doc update. Do not reach into another subsystem's internals.
 
 ---
 
@@ -94,10 +106,23 @@ Any proportional controller with `Kp < G` is unstable: the closed-loop stiffness
 Closed loop about the contact line, with the controller torque applied at the CoM:
 
 ```
-I_c · θ̈  =  Kp·(θ_target − θ) − Kd·θ̇  −  G·sin θ
+I_c · θ̈  =  Kp·(θ_target − θ) − Kd·θ̇  +  G·sin θ  +  τ_ff
+τ_ff     =  −G·sin θ_target
 ```
 
-Small-angle, `sin θ ≈ θ`:
+**Sign (v1.3.3, D-021).** The gravity term is `+ G·sin θ`: it is positive feedback, pushing the bike further from upright.
+
+**PD alone is biased.** Without `τ_ff` the small-angle steady state is `θ_ss = Kp/(Kp − G) · θ_target`. For `assist`, `1600 / (1600 − 971.2) = 1600/628.8 = 2.545 ×` the commanded lean (derived), so AT-BAL-01 (`|θ − θ_target| < 3°` at 42°) cannot pass on PD alone.
+
+**Feed-forward.** The controller adds `τ_ff`, so the net torque at `θ = θ_target` with `θ̇ = 0` is zero:
+
+```
+I_c·θ̈ = τ_ff + G·sin θ_target = −G·sin θ_target + G·sin θ_target = 0
+```
+
+`τ_ff` is part of the roll channel and is clamped with it (§5.2). The invariant `Kp > G = 971.2` is unchanged. Linearised about `θ_target` the stiffness is `Kp − G·cos θ_target`, so the local threshold relaxes to about 721.7 Nm/rad at 42°; the conservative invariant is retained.
+
+Upright, small-angle, `sin θ ≈ θ` (`τ_ff = 0`):
 
 ```
 I_c·θ̈ + Kd·θ̇ + (Kp − G)·θ = Kp·θ_target
@@ -199,7 +224,7 @@ The threshold `0.0035` corresponds to a `|ref_up · forward|` above ~0.998, i.e.
 
 | Channel | Axis | Clamp | Source |
 |---|---|---|---|
-| Roll (balance PD) | local forward | **1400** (`assist`) / **700** (`sim`) — the active preset's `max_roll_torque` | `balance_presets`, §3 |
+| Roll (balance PD + gravity feed-forward) | local forward | **1400** (`assist`) / **700** (`sim`) — the active preset's `max_roll_torque` | `balance_presets`, §3 |
 | Pitch (wheelie / stoppie couple, pop) | local right | `pitch_clamp_nm = 2200` | §7.2, justified below |
 | Yaw (steering coupling) | contact normal | `yaw_clamp_nm = 300` | §6 |
 
@@ -251,6 +276,15 @@ yaw_torque      = (target_yaw_rate − current_yaw_rate)·yaw_turn_gain
 ```
 
 Applied about `ref_up`. `steering_rake_deg = 26.5`, `yaw_turn_gain = 140`, `yaw_angular_damping = 38`, `min_steer_speed_mps = 0.35`.
+
+**Front steering angle (v1.3.3, D-022).** A yaw torque alone is cancelled by the lateral tyre forces, so the front wheel is also turned toward the commanded path:
+
+```
+v       = max(forward_speed, min_steer_speed_mps)
+δ_front = clamp(atan(wheelbase · target_yaw_rate / v), −35°, +35°)
+```
+
+`δ_front` rotates the front contact axes about the contact normal before step 5 solves slip. It is 0 when the front wheel is airborne. `wheelbase` is a `tuning.json` parameter, never a literal. It is not in the registry at v1.3.3; a tuning-only PR adds it and the steering clamp before M1.2 (`DEVIATIONS.md` D-031).
 
 Below `min_steer_speed_mps` the yaw response fades to a floor of 0.25× rather than zero, so a stationary pivot is still possible with the rear brake locked.
 
@@ -334,7 +368,9 @@ New parameters (v1.2 values):
 | `clutch_pop_pitch_couple_nm` | **1800.0** | peak chassis pitch couple during the pop |
 | `pop_lift_duration_s` | **0.45** | sustain of the couple |
 | `pitch_clamp_nm` | **2200.0** | §5.2 hard ceiling; 1.22× the couple |
-| `pop_rev_scale` | `clamp((rpm − min_rpm)/(max_rpm − min_rpm), 0.5, 1.0)` | retains the rev-window skill |
+| `pop_rev_scale` | `clamp((rpm − min_rpm)/(max_rpm − min_rpm), 0.8, 1.0)` | retains the rev-window skill |
+
+**Floor (v1.3.3, D-019).** The floor was 0.5, giving `0.5 × 1800 = 900 Nm` near `clutch_pop_min_rpm`, which §7.2 and AT-WHL-05 show cannot lift the front. At 0.8 the minimum couple is `0.8 × clutch_pop_pitch_couple_nm = 1440 Nm`, inside the band that passes AT-WHL-01 at 5500 RPM and above.
 
 #### Derivation (Directive 1) — corrected contact-point pitch inertia
 
@@ -396,6 +432,16 @@ Three conflicts exist between v1.1's published numbers and the corrected arithme
 
 `AT-WHL-02` requires the rear wheel to stay grounded. A larger couple shortens the lift but raises peak pitch rate, and the front wheel overshoots `θ_lift` — a loop-out. 1800 Nm is the highest band value that passes both gates; the gate decides, not the prose.
 
+#### Pitch limiter (v1.3.3, D-020)
+
+With no limit the full couple loops the bike. The pitch channel therefore limits the lift at `θ_lift = 25.3°`, measured against `ref_up` (§4):
+
+- when the current pitch plus its short-horizon rate prediction would exceed `θ_lift`, the pop couple is cut and a nose-down correction is applied;
+- peak pitch stays at or below `θ_lift + 3° = 28.3°` (AT-WHL-04);
+- the correction is clamped by `pitch_clamp_nm` and arbitrated by §5.2, so it never takes roll authority.
+
+The prediction horizon and correction gains are M1.2 tuning parameters; each needs a registry entry. Prototype evidence, not an acceptance bound: peak pitch 29.4° over the 12″ log (1.1° over the bound) and 21.6° from a crawl on flat ground (3.7° short of `θ_lift`). Both are tuning notes for M1.2.
+
 | Gate | Assertion |
 |---|---|
 | AT-WHL-04 | Lift completes in ≤ 0.45 s at the stated couple on `PACKED_DIRT`; overshoot past `θ_lift` ≤ 3° |
@@ -406,7 +452,7 @@ Three conflicts exist between v1.1's published numbers and the corrected arithme
 | Brake | Max torque | Behaviour |
 |---|---|---|
 | Front | 310 Nm | 0.34 m radius → 912 N. Against a braking-transfer front load of ≥ 1590 N × μ 1.15, it cannot lock under normal grade. No instant endo. |
-| Rear | 240 Nm | Above `rear_brake_lock_threshold = 0.85` the wheel locks and lateral μ is multiplied by `pivot_slide_mu_mult = 0.38` |
+| Rear | 240 Nm | Above `rear_brake_lock_threshold = 0.85` the wheel locks and lateral μ is multiplied by `pivot_slide_mu_mult = 0.38`; the rear lateral force is capped by §11.2 |
 
 Anti-stall: rear lock with `rpm < stall_rpm` engages the auto-clutch slip assist (toggle) or requires a manual pull. In Essential mode this is automatic.
 
@@ -431,11 +477,12 @@ Anti-stall: rear lock with `rpm < stall_rpm` engages the auto-clutch slip assist
 
 ```
 rider_offset_world = f(weight_input)        # fore/aft and lateral, unchanged in shape
-F_rider            = Vector3.DOWN · rider_mass · 9.81          # 735.8 N
-apply_force(F_rider, rider_offset_world − body.global_position)
+Δr                 = rider_offset_world(weight_input) − rider_offset_world(0)
+F_rider            = Vector3.DOWN · rider_mass · 9.81          # 735.75 N
+τ_rider            = Δr × F_rider                              # pure couple, ΣF = 0
 ```
 
-Where the parenthesised offset is `com_relative()` per §5 (and the CoM is the origin, so it is simply `rider_offset_world − body.global_position`).
+**Pure couple (v1.3.3, D-023).** `total_mass_kg = 180` already includes the 75 kg rider, so the rider's 735.75 N must not be added a second time. The weight shift is applied as a couple about the contact line: `+F_rider` at `com_relative()` of the shifted position and `−F_rider` at the neutral one. It is zero at neutral input and changes the front/rear and left/right load split without changing the total load. `center_of_mass = Vector3.ZERO` is still written exactly once, in `_ready()`.
 
 Transient pitch pump from rapid fore/aft weight velocity is unchanged in shape:
 `pitch_torque = clamp(−d(weight_input.y)/dt · weight_pitch_impulse_gain, −95, 95)`, applied about the bike's right axis.
@@ -560,6 +607,15 @@ f_long     = clamp(f_req, −B, +B)                                       # step
 f_lat_cap  = sqrt(max(B² − f_long², 0.0))                               # step 5
 lateral    = clamp(lateral_raw, −f_lat_cap, +f_lat_cap)
 ```
+
+**Locked rear (v1.3.3, D-025).** `B` uses `max(μ_long, μ_lat)`, so reducing `μ_lat` alone need not reduce the cap. When the rear wheel is locked a second cap is applied after the budget:
+
+```
+μ_lat_locked = effective_mu_lat · pivot_slide_mu_mult
+lateral      = clamp(lateral, −μ_lat_locked·normal_load, +μ_lat_locked·normal_load)     # rear only
+```
+
+It can only lower the force, so AT-FRC-01 is unaffected.
 
 `lateral_raw` comes from the slip-angle solver: `slip_angle = atan2(v_lat, max(|v_long|, 0.25))`, `lateral_raw = −slip_angle · lateral_tire_stiffness`.
 
