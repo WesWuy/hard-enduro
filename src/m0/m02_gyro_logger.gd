@@ -26,6 +26,9 @@ func _ready() -> void:
 func _open_csv() -> void:
 	var dir := "res://out/m0" if OS.has_feature("editor") else "user://out/m0"
 	DirAccess.make_dir_recursive_absolute(dir)
+	if OS.has_feature("editor"):
+		# Without this Godot imports the CSV as translation files.
+		FileAccess.open(dir + "/.gdignore", FileAccess.WRITE)
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
 	csv_path = "%s/m02_%s_%s.csv" % [dir, OS.get_name(), stamp]
 	_file = FileAccess.open(csv_path, FileAccess.WRITE)
