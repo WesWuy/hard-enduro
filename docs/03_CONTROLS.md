@@ -40,6 +40,14 @@ The mode gate is also the difficulty ramp. A player who cannot finish the first 
 | POP tile | digital `clutch_pop` | one tap: the game spools RPM into the pop band and releases. Handles `clutch_pop_min_rpm` timing for the player. |
 | — | automatic | foot dab, rider weight shift, clutch-at-idle stall prevention |
 
+**Foot dab by mode (v1.3.3, D-024).** `dab_pressed` is one input with a per-mode source, inside the budget above:
+
+| Mode | Source of `dab_pressed` | Adds a channel? |
+|---|---|---|
+| Essential | automatic; no button | no: stays at 2 continuous + 1 discrete |
+| Advanced | dab button (one of its 2 discrete) | no |
+| Sim | dab button (one of its 2 discrete) | no |
+
 **What POP removes:** the hardest input in v1.0 was hold-clutch → sweep throttle into a rev window → release at the right instant, with the throttle slider physically inboard of the clutch button so one thumb could not do both. POP is one tap that performs the sequence. The judged skill moves from timing to *positioning* — where and when you pop — which is the more interesting decision anyway.
 
 **What automatic weight shift removes:** the 2-axis pad. CoM target becomes `f(lean, longitudinal acceleration, speed)`. The player's weight is behind the bike's weight, which is a smaller expressive loss than losing the ability to hold throttle and clutch at once.
@@ -71,6 +79,8 @@ gravity_screen = _remap_device_gravity_to_screen(Input.get_gravity())
 ```
 
 `_remap_device_gravity_to_screen()` is generated from the frozen M0.2 table, which must be pasted here before implementation. It may be an identity function — that is a valid and useful result, and must be *recorded*, not assumed.
+
+The table covers all six attitudes of `02_M0_GATE.md` §M0.2 for each platform (Android and iOS). Attitudes 5 and 6 (right edge 45° down, one per landscape) fix the lateral axis and its sign (v1.3.3, D-029).
 
 **No agent may implement a remap from first principles.** The table is the contract; `tests/unit/test_gyro_mapping.gd` reproduces every row.
 

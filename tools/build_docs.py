@@ -48,7 +48,7 @@ DOC_ORDER = [
     "14_CHANGELOG_v1.2.md",
 ]
 
-VERSION = "v1.3.2"
+VERSION = "v1.3.3"
 
 MONO = "Consolas"
 BODY = "Calibri"
@@ -542,6 +542,7 @@ def build(report_stale: bool) -> int:
         "v1.3.0 tooling pass: three tools implemented, registry completed, set frozen.",
         "v1.3.1 errata pass: decisions-count header corrected, deviation register opened.",
         "v1.3.2 record: M0.3 16 KB alignment audit failed; template rebuild moved to Phase Two.",
+        "v1.3.3 amendments: M0.1 findings D-018 to D-030 accepted; no tuning value changed.",
         "",
         "The game is GDScript on Godot 4.4. The Python in tools/ generates and",
         "audits this document; it ships nothing and runs nowhere near a device.",

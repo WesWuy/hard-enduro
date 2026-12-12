@@ -46,16 +46,21 @@ Test D with gyro steering **and** stick steering as D₁ and D₂. That is five 
 
 - 3–5 testers. At least one who has never played a trials game.
 - Each tester plays all variants in a Latin-square order (counterbalance learning).
-- Per variant, per obstacle, record: clean completion (boolean), attempts to first clean, time to first clean, 1–5 comfort rating, abandoned-run count.
+- Per variant, per obstacle, record: clean completion (boolean), attempts to first clean, `time_to_clean`, `pop_used`, 1–5 comfort rating, abandoned-run count.
+- **Clean completion (v1.3.3, D-027):** the finish is reached with 0 resets and no crash.
+- **`pop_used` (v1.3.3, D-028):** Y if clutch or POP was fired before the front tyre touched the log. The 12″ log and the course are unchanged.
+- **`time_to_clean`** is the secondary metric.
+- **Both ways:** every tester attempts the log once rolling and once popping, per variant, and at least two attempts on every other obstacle.
+- **Minimum n:** `n_min = 2 × testers` attempts per variant per obstacle (3 testers: 6). A log cell is scored only if at least 3 of its attempts have `pop_used = Y`; otherwise record INSUFFICIENT.
 - Video-screen record one run per variant so the timing failures are visible afterwards.
 - **Run on physical hardware, on both an iPhone and a mid-tier Android.** Not the editor, not a simulator.
 
 ### Decision rule — commit to this before testing
 
-1. Ship the variant with the highest clean-completion rate across both obstacles.
+1. Score each variant by a composite clean rate: the log rate is clean ÷ attempts counted only over attempts with `pop_used = Y`; the sidehill rate is clean ÷ attempts over all attempts; the composite is the mean of the two rates. Ship the variant with the highest composite.
 2. Tie-break on fewest continuous channels.
-3. If variant A (gyro) wins outright and D₁ is within 10 percentage points, ship **D₁** anyway — fewer channels is worth 10 points because it lowers the skill floor for the store funnel.
-4. If no variant exceeds **60% clean completion** on the 12″ log with untrained testers, the control problem is unsolved. Halt. Do not proceed to M1. Rework controls.
+3. If variant A (gyro) wins outright and D₁ is within 10 percentage points of A's composite, ship **D₁** anyway — fewer channels is worth 10 points because it lowers the skill floor for the store funnel.
+4. If no variant exceeds **60% clean completion** on the 12″ log with untrained testers, counting only attempts with `pop_used = Y` (clean ÷ attempted), the control problem is unsolved. Halt. Do not proceed to M1. Rework controls.
 5. Record the winner, the numbers, and the date at the top of `03_CONTROLS.md`.
 
 **What gets substituted:** the input layer only. `05_PHYSICS.md` is written so that every physics subsystem consumes `target_roll`, `raw_throttle`, `brake_input`, `weight_input` — not device sensors. A gyro→stick swap must not touch balance, suspension, drivetrain, or surfaces. If it does, the abstraction is leaking and that is itself a finding.
@@ -64,9 +69,11 @@ Test D with gyro steering **and** stick steering as D₁ and D₂. That is five 
 
 ## M0.2 — Gyro orientation frame spike (2 hours)
 
+**Order:** M0.2 runs before the M0.1 tester session; the gyro variants cannot steer without its table.
+
 **Question:** what coordinate frame does `Input.get_gravity()` report in, on each platform, at each screen orientation, with the app locked to landscape?
 
-**Method:** minimal Godot 4.4 project. Log `Input.get_gravity()`, `Input.get_accelerometer()`, `DisplayServer.screen_get_orientation()`, and `DisplayServer.window_get_size()` once per second. Hold the device at four known attitudes on a table with a protractor shim:
+**Method:** minimal Godot 4.4 project. Log `Input.get_gravity()`, `Input.get_accelerometer()`, `DisplayServer.screen_get_orientation()`, and `DisplayServer.window_get_size()` once per second. Hold the device at six known attitudes on a table with a protractor shim:
 
 | # | Attitude |
 |---|---|
@@ -74,6 +81,10 @@ Test D with gyro steering **and** stick steering as D₁ and D₂. That is five 
 | 2 | Landscape-left, tilted 45° toward the user |
 | 3 | Landscape-right, flat on table |
 | 4 | Portrait, flat on table |
+| 5 | Landscape-left, right edge 45° down |
+| 6 | Landscape-right, right edge 45° down |
+
+Attitudes 1 to 4 give no sideways roll, so they cannot show the lateral axis; 5 and 6 do (v1.3.3, D-029).
 
 Run on one Android device and one iPhone. Also test with auto-rotate locked both ways.
 

@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "FREEZE_MANIFEST.md"
-PASS_ID = "v1.3.2"
+PASS_ID = "v1.3.3"
 
 SOURCES = [
     *sorted(p for p in (ROOT / "docs").glob("*.md") if p.name != OUT.name),
@@ -100,10 +100,13 @@ def build_manifest() -> str:
     lines = [
         f"# FREEZE MANIFEST — Hard Enduro Spec {PASS_ID}",
         "",
-        f"**Pass ID:** {PASS_ID}  ",
-        f"**Frozen:** {dt.date.today().isoformat()}  ",
-        f"**Files hashed:** {len(rows)} normative sources  ",
-        f"**Algorithm:** SHA-256  ",
+        f"**Pass ID:** {PASS_ID}",
+        "",
+        f"**Frozen:** {dt.date.today().isoformat()}",
+        "",
+        f"**Files hashed:** {len(rows)} normative sources",
+        "",
+        f"**Algorithm:** SHA-256",
         "",
         "This is the reference point for post-freeze change. Any difference between a",
         "listed hash and the file on disk is either a sanctioned change (which requires",
