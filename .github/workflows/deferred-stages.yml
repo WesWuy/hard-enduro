@@ -1,0 +1,70 @@
+# CI — stages S3, S4 and S5, stubbed and disabled on purpose.
+#
+# docs/09_QUALITY.md §5.1 defines five stages. S1 and S2 are live in ci.yml. S3–S5
+# are written here, in the same file layout they will ship in, but every job is
+# `if: false` and the workflow has no automatic trigger — so it cannot fire by
+# accident, cannot go red for work that has not started, and cannot silently rot
+# into a green tick that means nothing.
+#
+# To enable a stage: delete its `if: false`, add the trigger named in its TODO, and
+# pin every new action by SHA (09_QUALITY.md §5.4). Do not enable one before the
+# milestone in its TODO has landed — S3 without a baseline measures noise, and S4
+# without a signing decision cannot produce a shippable artifact.
+
+name: CI — deferred stages (S3–S5, disabled)
+
+on:
+  workflow_dispatch: {}   # manual only, and every job below is a no-op until enabled
+
+permissions:
+  contents: read
+
+jobs:
+  s3-perf-regression:
+    name: S3 perf regression (DISABLED)
+    # TODO(M1.4): enable when tests/perf/baseline_metrics.json exists — 09_QUALITY.md
+    # §5.2 gates physics step time at "≤ +15% vs baseline_metrics.json", and §2 suite
+    # E is "PRs touching src/, nightly". Neither the baseline nor a src/ tree exists
+    # at M0. Trigger to add: `pull_request` filtered on `paths: ['src/**']`, plus a
+    # `schedule` entry for the nightly run.
+    if: false
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1@sha256:274a9a1849ec64d0ce8577ccf698bd1b97f9994c150a8e9783e561533e568708
+    steps:
+      - name: Not implemented
+        run: |
+          echo "S3 (perf regression) is stubbed. Owner: M1.4." >&2
+          exit 1
+
+  s4-build:
+    name: S4 build Android + iOS (DISABLED)
+    # TODO(M3.2): enable when `export_presets.cfg` is committed and signing material
+    # is available as CI secrets (04_PLATFORM.md §3, 09_QUALITY.md §5.4). Android AAB
+    # and the iOS Xcode project are both produced on Linux; archiving and uploading
+    # are S5's job, on macOS. Trigger to add: push to `main`, tags `v*`.
+    if: false
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1@sha256:274a9a1849ec64d0ce8577ccf698bd1b97f9994c150a8e9783e561533e568708
+    steps:
+      - name: Not implemented
+        run: |
+          echo "S4 (build) is stubbed. Owner: M3.2." >&2
+          exit 1
+
+  s5-archive-upload:
+    name: S5 archive, sign, upload (DISABLED)
+    # TODO(M3.2 / M3.4): enable after S4 produces artifacts. Android goes to the Play
+    # internal track, iOS to TestFlight. This stage MUST run on macOS: v1.0's defect
+    # was archiving and uploading an iOS build from an ubuntu container
+    # (09_QUALITY.md §5.1). Requires an App Store Connect API key, never an Apple ID
+    # password plus 2FA (§5.4). Trigger to add: tags `v*` plus a manual-approval
+    # environment.
+    if: false
+    runs-on: macos-14
+    steps:
+      - name: Not implemented
+        run: |
+          echo "S5 (archive/sign/upload) is stubbed. Owner: M3.2 for Android, M3.4 for iOS." >&2
+          exit 1

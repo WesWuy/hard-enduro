@@ -60,7 +60,7 @@ means a normative source changed without a `docs/DEVIATIONS.md` entry.
 | `docs/12_ART_STANDARD.md` | 13,673 | `327ee7e757ef241be770a4242b92c98290fa789daa14077763802377d760f1a3` |
 | `docs/13_FTUE.md` | 7,687 | `4f9eebc292c384234b37ac624e9f1c6ade1c1a8505a734253682f4cce6f85370` |
 | `docs/14_CHANGELOG_v1.2.md` | 38,417 | `e8f3262de022ec36c5c2f2b3457c2b528807daa8bfafbeeeea7ff1819f6e7e2e` |
-| `docs/DEVIATIONS.md` | 12,078 | `5c604f7a25a0c6b3e367d658a701d0b74dbff477969328c24ec54015e22eacf6` |
+| `docs/DEVIATIONS.md` | 13,333 | `07cf5643ca1653732cd9ec92dec21ba83155cf95e8a031de9a921d252de2322f` |
 | `docs/generated/param_audit.md` | 13,908 | `1f9163b3bd745a6754910c3d87aa6dec8e25d9d65d61bc9185ad57c6c9b84543` |
 | `docs/generated/tuning.md` | 35,602 | `5e6e21f83eeaf19483a2cbc6de092e0e7da5819c1d59cd4a437afaaec8d58138` |
 | `tools/audit_spec.py` | 20,646 | `a5800b26228d6266452ff34e9bde5e7b54422a914d55ac7c778f1ca2e30ee3c5` |

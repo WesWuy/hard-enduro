@@ -1,0 +1,171 @@
+# CI — S1 (static analysis & lint) and S2 (verification suite).
+#
+# Implements docs/09_QUALITY.md §5.1 stages S1 and S2 only. S3 (perf regression),
+# S4 (build) and S5 (archive/sign/upload) live in deferred-stages.yml, disabled on
+# purpose until the milestone that owns them exists.
+#
+# Every third-party reference is pinned, because a floating tag is not a pin:
+#   - actions are pinned by commit SHA with the tag in a trailing comment;
+#   - the Godot image is pinned by digest; the tag alone would re-resolve.
+#
+# Two notes on how these gates are invoked, both measured against Godot 4.4.1
+# rather than assumed:
+#
+#   1. `godot --headless --import --quit` returns exit code 0 even when a script
+#      fails to parse, so the import step greps its own log for the parse-error
+#      lines. A gate that trusts the exit code passes a broken tree.
+#   2. `godot --headless --check-only` (09_QUALITY.md §4) is not a project-wide
+#      parse gate: without `--script` it exits 0 immediately without reading a
+#      single file, and with `--script` it checks one already-imported script.
+#      `--import` is the project-wide parse pass; that is why it is the gate here.
+#      Recorded as docs/DEVIATIONS.md D-014.
+#   3. `tools/audit_spec.py` prints its verdict but always exits 0 (D-015), so its
+#      steps assert on the verdict text instead of the exit code.
+#   4. `gdlint` from 09_QUALITY.md §4 is not wired: it needs gdtoolkit, which is a
+#      new dependency and this milestone is limited to GUT (D-016).
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Explicit, because neither implicit default sets `pipefail`: container jobs get
+# `sh -e` (dash, which rejects `set -o pipefail`) and the others `bash -e`, where
+# a crashing `tool | tee log` step would pass. `shell: bash` runs with pipefail.
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # D1 engine pin. The container tag and this string must agree; the import job
+  # asserts it, so a digest that drifts from the pin fails loudly.
+  GODOT_VERSION: "4.4.1"
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  # ------------------------------------------------------------------ #
+  # S1 — static analysis & lint (no engine needed)
+  # ------------------------------------------------------------------ #
+  s1-static:
+    name: S1 static analysis & lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install the one declared documentation dependency
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install --disable-pip-version-check -r tools/requirements-docs.txt
+
+      - name: Freeze manifest — hashed sources match the freeze
+        run: python tools/freeze_manifest.py --check
+
+      - name: Generated docs — docs/generated is current
+        run: python tools/build_docs.py --check
+
+      - name: Constant lint — stray literals + registry completeness
+        run: python tools/lint_constants.py --check
+
+      - name: Derived annotations — no drift beyond the tolerance
+        run: python tools/derive_tuning.py --check
+
+      - name: Resource generation — .tres matches tuning.json byte for byte
+        run: python tools/gen_tres.py --check
+
+      - name: Gate census — declared counts reconcile with written ids
+        run: |
+          python tools/audit_spec.py --gates 2>&1 | tee gates.log
+          if grep -Eq 'MISMATCH|FAIL' gates.log; then
+            echo "::error::gate census failed — see gates.log"
+            exit 1
+          fi
+
+      - name: Parameter sweep — every bucket sums to the scanned count
+        run: |
+          python tools/audit_spec.py --summary 2>&1 | tee summary.log
+          if grep -Eq 'RESULT: FAIL' summary.log; then
+            echo "::error::parameter sweep failed — see summary.log"
+            exit 1
+          fi
+
+  # ------------------------------------------------------------------ #
+  # S2 — verification: import, then the GUT suites (pending-ok)
+  # ------------------------------------------------------------------ #
+  s2-import:
+    name: S2 import check
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1@sha256:274a9a1849ec64d0ce8577ccf698bd1b97f9994c150a8e9783e561533e568708
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Assert the engine patch is the pinned patch
+        run: |
+          godot --version | tee version.log
+          grep -q "${GODOT_VERSION}.stable" version.log || {
+            echo "::error::container engine does not match the D1 pin (${GODOT_VERSION})"
+            exit 1
+          }
+
+      - name: Import and parse the whole project
+        run: |
+          set -o pipefail
+          godot --headless --path . --import --quit 2>&1 | tee import.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Failed to load script|Failed to compile' import.log; then
+            echo "::error::import reported script errors — see import.log"
+            exit 1
+          fi
+
+  s2-gut:
+    name: S2 GUT suites (pending allowed)
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1@sha256:274a9a1849ec64d0ce8577ccf698bd1b97f9994c150a8e9783e561533e568708
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      # GUT needs the global class cache that only `--import` writes; running the
+      # suites against a cold tree fails with "Some GUT class_names have not been
+      # imported", which is a harness error, not a test failure.
+      - name: Import (required before GUT)
+        run: |
+          set -o pipefail
+          godot --headless --path . --import --quit 2>&1 | tee import.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Failed to load script|Failed to compile' import.log; then
+            echo "::error::import reported script errors — see import.log"
+            exit 1
+          fi
+
+      # Suites A and B. Every AT-* gate is pending until its milestone lands; GUT
+      # treats pending as neither pass nor failure, so this stays green while the
+      # contract is still a stub — and turns red the moment one placeholder starts
+      # to fail. `-gexit` makes GUT return its failure count as the exit code.
+      - name: GUT — unit (A) and physics (B)
+        run: |
+          godot --headless --path . -s addons/gut/gut_cmdln.gd \
+                -gdir=res://tests/unit,res://tests/physics -gexit
+
+      # Suites C (golden replay) and D/E/F (memory, orphans, budgets). Replay has
+      # no AT id yet — 09_QUALITY.md §2 defines it by tolerance bands, and there is
+      # no bike to record a trace from before M1.2.
+      - name: GUT — replay (C) and perf (D/E/F)
+        run: |
+          godot --headless --path . -s addons/gut/gut_cmdln.gd \
+                -gdir=res://tests/replay,res://tests/perf -gexit

@@ -107,6 +107,26 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 
 ---
 
+## D-014 — `--check-only` is not a project-wide parse gate
+
+**Behavior:** `09_QUALITY.md` §4 and §5.1 name `godot --headless --check-only` as a static gate. CI uses `godot --headless --import --quit` and fails on parse-error lines in its log. The frozen chapter is not edited.
+**Reason:** measured on 4.4.1: without `--script`, `--check-only --quit` exits 0 on a tree containing a script that does not parse. `--import` also exits 0, so the log match is the gate.
+**Date:** 2026-12-12
+
+## D-015 — `audit_spec.py` reports failure with exit code 0
+
+**Behavior:** `tools/audit_spec.py --gates` and `--summary` exit 0 whatever their verdict. CI asserts on the verdict text (`MISMATCH`, `FAIL`). The tool is not changed.
+**Reason:** `tools/` is outside this pass except for errata and `gen_tres.py`. A CI step that trusted the exit code could never fail.
+**Date:** 2026-12-12
+
+## D-016 — `gdlint` is not wired into CI
+
+**Behavior:** `09_QUALITY.md` §4 lists `gdlint` as a hard-fail lint gate. CI does not run it. To be added when `src/` first holds GDScript (M1.1).
+**Reason:** `gdlint` comes from `gdtoolkit`, a new dependency, and this milestone allows GUT only.
+**Date:** 2026-12-12
+
+---
+
 ## Open deviations carried forward
 
-None. Everything found in this pass is either fixed above or explicitly deferred to a named milestone (D-008 → next sanctioned revision; D-009, D-010 → M1.1; D-006 → when tire and trail data acquire a normative owner).
+None. Everything found in this pass is either fixed above or explicitly deferred to a named milestone (D-008 → next sanctioned revision; D-014, D-015 → next sanctioned revision; D-016 → M1.1; D-009, D-010 → M1.1; D-006 → when tire and trail data acquire a normative owner).
