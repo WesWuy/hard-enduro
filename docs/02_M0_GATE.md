@@ -57,9 +57,9 @@ Test D with gyro steering **and** stick steering as D₁ and D₂. That is five 
 
 ### Decision rule — commit to this before testing
 
-1. Ship the variant with the highest clean-completion rate across both obstacles.
+1. Score each variant by a composite clean rate: the log rate is clean ÷ attempts counted only over attempts with `pop_used = Y`; the sidehill rate is clean ÷ attempts over all attempts; the composite is the mean of the two rates. Ship the variant with the highest composite.
 2. Tie-break on fewest continuous channels.
-3. If variant A (gyro) wins outright and D₁ is within 10 percentage points, ship **D₁** anyway — fewer channels is worth 10 points because it lowers the skill floor for the store funnel.
+3. If variant A (gyro) wins outright and D₁ is within 10 percentage points of A's composite, ship **D₁** anyway — fewer channels is worth 10 points because it lowers the skill floor for the store funnel.
 4. If no variant exceeds **60% clean completion** on the 12″ log with untrained testers, counting only attempts with `pop_used = Y` (clean ÷ attempted), the control problem is unsolved. Halt. Do not proceed to M1. Rework controls.
 5. Record the winner, the numbers, and the date at the top of `03_CONTROLS.md`.
 

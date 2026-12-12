@@ -124,7 +124,7 @@ Pacific-Northwest wet roots, alpine granite, high-desert scree. Difficulty 0.20â
 
 ### M3.2 â€” Android 16 KB, PAD, store bridges, iOS parity
 
-**M0.3 result, 2026-12-12: FAIL.** The stock Godot 4.4.1-stable Android export templates are 4 KB aligned. Per `02_M0_GATE.md` M0.3, the 16 KB item of this milestone is rewritten as **rebuild the Godot export template with `-Wl,-z,max-page-size=16384`**, and that work moves into Phase Two.
+**M0.3 result, 2026-12-12: FAIL.** The stock Godot 4.4.1-stable Android export templates are 4 KB aligned. Per `02_M0_GATE.md` M0.3, the 16 KB item of this milestone is rewritten as **rebuild the Godot export template with `-Wl,-z,max-page-size=16384`** and NDK r27+ (D-032), and that work moves into Phase Two.
 
 - **Input:** `Godot_v4.4.1-stable_export_templates.tpz` from the official release, SHA-512 matching the release's `SHA512-SUMS.txt`.
 - **Method:** `PT_LOAD` `p_align` read from the ELF program headers of every `.so` in `android_release.apk`, `android_debug.apk` and both `.aar` files of `android_source.zip`. `llvm-objdump` was not used.

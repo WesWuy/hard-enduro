@@ -201,9 +201,9 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 ## D-025 — `pivot_slide_mu_mult` has no effect through the friction budget
 
 **Behavior:** Found while building the M0.1 prototype (PR 3, unmerged). The budget is `normal_load × max(μ_long, μ_lat)`, so reducing `μ_lat` on a locked rear need not reduce the cap. The prototype caps rear lateral force explicitly.
-**Reason:** `05_PHYSICS.md` §9.2 describes a lateral grip loss that the budget as written does not produce.
+**Reason:** `05_PHYSICS.md` §11.2 (the scalar budget clamp) cannot produce the lateral grip loss that §7.3 (rear brake lock) describes.
 **Date:** 2026-12-12
-**Status:** ACCEPTED — applied in v1.3.3: `05_PHYSICS.md` §11.2 and §7.3. The `§9.2` cited above was wrong: §9.2 is suspension.
+**Status:** ACCEPTED — applied in v1.3.3: `05_PHYSICS.md` §11.2 and §7.3.
 
 ---
 
@@ -260,8 +260,16 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 
 ---
 
+## D-032 — NDK r27+ is not in the pinned 4.4.1 export template
+
+**Behavior:** `04_PLATFORM.md` §3 requires NDK r27+; the Godot 4.4.1-stable Android export template pins NDK 23.2. Meeting r27+ requires rebuilding the export template — the same rebuild D-017 defers to Phase Two. The stock template is used only for internal M0 test APKs; no store artefact is built from it.
+**Reason:** one template rebuild carries both the 16 KB page alignment (D-017) and NDK r27+; no Play gate depends on the NDK version (the Play gates are targetSdk 35 — met by the gradle build — and 16 KB alignment — D-017).
+**Date:** 2026-12-12
+
+---
+
 ## Open deviations carried forward
 
-**Open:** D-031 (a tuning-only PR before M1.2).
+**Open:** D-031 (a tuning-only PR before M1.2); D-032 (the Phase Two template rebuild).
 
 Everything found in this pass is either fixed above or explicitly deferred to a named milestone (D-008 → next sanctioned revision; D-014, D-015 → next sanctioned revision; D-016 → M1.1; D-009, D-010 → M1.1; D-006 → when tire and trail data acquire a normative owner).
