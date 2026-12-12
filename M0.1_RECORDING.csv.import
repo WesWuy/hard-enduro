@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cyibapa1ech3d"
+
+[deps]
+
+files=["res://M0.1_RECORDING.never.translation", "res://M0.1_RECORDING.device.translation", "res://M0.1_RECORDING.order.translation", "res://M0.1_RECORDING.variant.translation", "res://M0.1_RECORDING.obstacle.translation", "res://M0.1_RECORDING.clean.translation", "res://M0.1_RECORDING.attempts.translation", "res://M0.1_RECORDING.time.translation", "res://M0.1_RECORDING.comfort.translation", "res://M0.1_RECORDING.abandoned.translation"]
+
+source_file="res://M0.1_RECORDING.csv"
+dest_files=["res://M0.1_RECORDING.never.translation", "res://M0.1_RECORDING.device.translation", "res://M0.1_RECORDING.order.translation", "res://M0.1_RECORDING.variant.translation", "res://M0.1_RECORDING.obstacle.translation", "res://M0.1_RECORDING.clean.translation", "res://M0.1_RECORDING.attempts.translation", "res://M0.1_RECORDING.time.translation", "res://M0.1_RECORDING.comfort.translation", "res://M0.1_RECORDING.abandoned.translation"]
+
+[params]
+
+compress=true
+delimiter=0
