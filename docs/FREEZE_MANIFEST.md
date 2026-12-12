@@ -2,7 +2,7 @@
 
 **Pass ID:** v1.3.1  
 **Frozen:** 2026-12-12  
-**Files hashed:** 28 normative sources  
+**Files hashed:** 29 normative sources  
 **Algorithm:** SHA-256  
 
 This is the reference point for post-freeze change. Any difference between a
@@ -60,7 +60,7 @@ means a normative source changed without a `docs/DEVIATIONS.md` entry.
 | `docs/12_ART_STANDARD.md` | 13,673 | `327ee7e757ef241be770a4242b92c98290fa789daa14077763802377d760f1a3` |
 | `docs/13_FTUE.md` | 7,687 | `4f9eebc292c384234b37ac624e9f1c6ade1c1a8505a734253682f4cce6f85370` |
 | `docs/14_CHANGELOG_v1.2.md` | 38,417 | `e8f3262de022ec36c5c2f2b3457c2b528807daa8bfafbeeeea7ff1819f6e7e2e` |
-| `docs/DEVIATIONS.md` | 11,292 | `d0f370c779428db58ac4fce78925085addedc241d9e65b341eaa2cb99f145d8e` |
+| `docs/DEVIATIONS.md` | 12,078 | `5c604f7a25a0c6b3e367d658a701d0b74dbff477969328c24ec54015e22eacf6` |
 | `docs/generated/param_audit.md` | 13,908 | `1f9163b3bd745a6754910c3d87aa6dec8e25d9d65d61bc9185ad57c6c9b84543` |
 | `docs/generated/tuning.md` | 35,602 | `5e6e21f83eeaf19483a2cbc6de092e0e7da5819c1d59cd4a437afaaec8d58138` |
 | `tools/audit_spec.py` | 20,646 | `a5800b26228d6266452ff34e9bde5e7b54422a914d55ac7c778f1ca2e30ee3c5` |
@@ -68,11 +68,12 @@ means a normative source changed without a `docs/DEVIATIONS.md` entry.
 | `tools/derive_tuning.py` | 11,784 | `f47b2336d0d39188f28fe85757a35c12fadfa1b16176cbb72bb03e87185cba40` |
 | `tools/economy_sim.py` | 7,739 | `d51e342dd3e2915859773772e3f67c3e99829553fb520ed1236a4ad1b099a8fe` |
 | `tools/freeze_manifest.py` | 8,720 | `8e2703b79459707e8f9c00d11f53781b1e4277c2b7e382c1d6447c9aacc02e85` |
+| `tools/gen_tres.py` | 9,933 | `2c78ac53b6d8c09e8a019e96a8d1b9abbff4ee9fb511647f439e520bde6ab63d` |
 | `tools/lint_constants.py` | 10,819 | `262185a68a3a873511a10ce37a9280abe86b1c8d39cae297efc7d4874273d291` |
 | `tools/requirements-docs.txt` | 436 | `a7b447c1efb831aaa8e2bcc78840bf3dc9e43024f4294d508ce8d5eefad06e80` |
 | `CLAUDE.md` | 7,967 | `03660b81e76052ccd157cb28ef064f3ef8ce924673485f5d08ae5962c108561c` |
 | `config/tuning.json` | 50,797 | `27ab12d801c70c4b88b45110fb4cef75dec4aea37f553e9e947fec8f65ffd75c` |
-| `.gitattributes` | 1,783 | `deb6d2f59061bf163493b210fb71efe720adec2fcdcffb948664bd579f818f27` |
+| `.gitattributes` | 2,013 | `dc3fed14ec371616332ca839fe9bf30f431da66df615577f0c6a66e98b9481ae` |
 
 ## Build artifacts (informational — deterministic products of the sources)
 
