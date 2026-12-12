@@ -1,0 +1,37 @@
+{
+  "_note": "M0.1 THROWAWAY. Prototype-only values that have no entry in config/tuning.json. None of these is a tuning parameter or has a registry entry; all are discarded with the spike.",
+  "bike": {
+    "wheelbase_m": 1.45, "front_tire_width_m": 0.09, "rear_tire_width_m": 0.12,
+    "chassis_box_m": [0.30, 0.30, 1.10], "weight_range_lateral_m": 0.15, "weight_range_fore_aft_m": 0.25
+  },
+  "pipeline": {
+    "strut_blend": 0.35, "degenerate_roll_length_sq": 0.0035, "slip_speed_floor_mps": 0.25,
+    "brake_hold_gain_ns_per_m": 3000.0, "rev_response_gain": 0.5, "weight_pump_clamp_nm": 95.0,
+    "dab_duration_s": 0.25, "steer_speed_scale": [0.25, 2.2], "max_front_steer_deg": 35.0,
+    "wheelie_limit_deg": 25.3, "wheelie_lookahead_s": 0.2, "wheelie_kp_nm_per_rad": 3000.0, "wheelie_kd_nm_s": 700.0,
+    "torque_curve": [[0, 0.45], [2200, 0.55], [4500, 0.72], [7200, 1.0], [9800, 0.92], [11500, 0.6]]
+  },
+  "input": {
+    "auto_dab_roll_error_deg": 15.0, "pop_spool_timeout_s": 1.0, "gyro_min_span": 6.0
+  },
+  "course": {
+    "log_diameter_m": 0.3048, "sidehill_angle_deg": 22.0, "lane_width_m": 5.0, "sidehill_lane_x_m": 14.0,
+    "spawn_clearance_m": 0.02, "log_z_m": -8.0, "log_finish_z_m": -13.0,
+    "sidehill_z_m": [-4.0, -9.0, -20.0, -25.0], "sidehill_finish_z_m": -27.0
+  },
+  "visual": {
+    "knob_radius": 36, "caption_at": [12, 40], "caption_size": 32, "fill_alpha": 0.12, "line_alpha": 0.6,
+    "ground_size_m": [80, 1, 80], "ground_at_m": [0, -0.5, -20], "ribbon_lift_m": 0.005, "ribbon_steps": 8,
+    "stripe_size_m": [30, 0.01, 0.08], "stripe_x_m": 7, "stripe_z_range": [-4, 34],
+    "rider_scale": [0.3, 0.4, 0.3], "rider_at_m": [0, 0.5, 0.1], "sun_yaw_deg": 30,
+    "label_pad": [12, 24], "label_size": 32
+  },
+  "layout": {
+    "variant_label": [0.02, 0.02, 0.24, 0.10], "obstacle_label": [0.26, 0.02, 0.38, 0.10],
+    "timer": [0.44, 0.02, 0.56, 0.10], "reset": [0.62, 0.02, 0.74, 0.10],
+    "A": {"weight": [0.00, 0.20, 0.30, 0.80], "brake_front": [0.32, 0.15, 0.44, 0.52], "brake_rear": [0.32, 0.55, 0.44, 0.92], "dab": [0.02, 0.84, 0.14, 0.96], "throttle": [0.72, 0.18, 0.98, 0.92], "clutch": [0.56, 0.45, 0.69, 0.88]},
+    "B": {"stick": [0.02, 0.50, 0.26, 0.80], "weight": [0.02, 0.16, 0.26, 0.46], "brake_front": [0.32, 0.15, 0.44, 0.52], "brake_rear": [0.32, 0.55, 0.44, 0.92], "dab": [0.02, 0.84, 0.14, 0.96], "throttle": [0.72, 0.18, 0.98, 0.92], "clutch": [0.56, 0.45, 0.69, 0.88]},
+    "C": {"stick": [0.02, 0.24, 0.30, 0.80], "throttle": [0.78, 0.16, 0.98, 0.90], "clutch": [0.62, 0.45, 0.76, 0.88]},
+    "D": {"stick": [0.02, 0.24, 0.30, 0.80], "throttle": [0.78, 0.16, 0.98, 0.90], "pop": [0.62, 0.52, 0.76, 0.78]}
+  }
+}

@@ -16,8 +16,9 @@ config_version=5
 [application]
 
 config/name="Hard Enduro"
-config/description="Mobile technical trail climbing. M0 is unexecuted: this tree carries the specification, its tooling and the test harness only — no gameplay code."
-run/main_scene="res://main.tscn"
+config/description="Mobile technical trail climbing. M0 is unexecuted: this tree carries the specification, its tooling, the test harness and the throwaway M0.1 control prototype."
+; M0.1 branch only: the throwaway control prototype is the entry scene.
+run/main_scene="res://src/m0/m0_gym.tscn"
 config/features=PackedStringArray("4.4", "Mobile")
 
 [display]
@@ -27,6 +28,11 @@ window/size/viewport_height=1080
 window/handheld/orientation=0
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[input_devices]
+
+sensors/enable_accelerometer=true
+sensors/enable_gravity=true
 
 [physics]
 
@@ -39,3 +45,4 @@ common/physics_jitter_fix=0.5
 
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
