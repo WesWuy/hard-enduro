@@ -1,6 +1,6 @@
 # A — Generated Parameter Tables
 
-Generated from `config/tuning.json` **v1.3.3** by `tools/build_docs.py`. DO NOT EDIT.
+Generated from `config/tuning.json` **v1.3.4** by `tools/build_docs.py`. DO NOT EDIT.
 
 `tuning.json` is the only authority for every constant in this project. If a value appears in prose anywhere in this document set, the value in this appendix wins.
 
@@ -64,6 +64,7 @@ Generated from `config/tuning.json` **v1.3.3** by `tools/build_docs.py`. DO NOT 
 | `chassis.bike_mass_kg` | 105 |
 | `chassis.rider_mass_kg` | 75 |
 | `chassis.total_mass_kg` | 180 |
+| `chassis.wheelbase_m` | 1.45 |
 | `chassis.center_of_mass` | 0, 0, 0 |
 | `chassis.center_of_mass_note` | SET TO ZERO BY DESIGN. The body origin IS the CoM. Geometry is authored around it. This removes the origin-... |
 | `chassis.inertia_kgm2` | 42, 47, 26 |
@@ -169,6 +170,7 @@ Generated from `config/tuning.json` **v1.3.3** by `tools/build_docs.py`. DO NOT 
 | `steering.lateral_tire_stiffness` | 2200 |
 | `steering.pivot_slide_mu_mult` | 0.38 |
 | `steering.min_steer_speed_mps` | 0.35 |
+| `steering.max_front_steer_deg` | 35 |
 | `camera.base_follow_distance_m` | 3.6 |
 | `camera.base_height_offset_m` | 1.55 |
 | `camera.look_ahead_distance_m` | 5.5 |
@@ -353,6 +355,7 @@ Required for every parameter added at v1.2 or later. CI fails on an unregistered
 | `balance_derivation.static_hold_torque_at_max_lean_nm` | Nm | physics | MEDIUM | 1.1 |  |
 | `chassis.bike_mass_kg` | kg | physics | CRITICAL | 1.0 |  |
 | `chassis.rider_mass_kg` | kg | physics | CRITICAL | 1.0 |  |
+| `chassis.wheelbase_m` | m | physics | HIGH | 1.2 |  |
 | `chassis.total_mass_kg` | kg | physics | CRITICAL | 1.0 |  |
 | `chassis.center_of_mass` | m (local vector) | physics | CRITICAL | 1.0 |  |
 | `chassis.inertia_kgm2` | kg·m² (vector) | physics | CRITICAL | 1.0 |  |
@@ -509,6 +512,7 @@ Required for every parameter added at v1.2 or later. CI fails on an unregistered
 | `social.clip_max_resolution_height` | px | render | LOW | 1.2 |  |
 | `social.watermark_opacity` | ratio | render | LOW | 1.2 |  |
 | `steering.lateral_tire_stiffness` | N/rad | physics | HIGH | 1.0 |  |
+| `steering.max_front_steer_deg` | deg | physics | HIGH | 1.3.3 |  |
 | `steering.min_steer_speed_mps` | m/s | physics | HIGH | 1.0 |  |
 | `steering.pivot_slide_mu_mult` | ratio | physics | HIGH | 1.0 |  |
 | `steering.steering_rake_deg` | deg | physics | HIGH | 1.0 |  |

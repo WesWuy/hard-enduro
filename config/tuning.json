@@ -1,7 +1,7 @@
 {
   "_meta": {
     "file": "config/tuning.json",
-    "version": "1.3.3",
+    "version": "1.3.4",
     "frozen": "2026-12-12",
     "freeze_manifest": "docs/FREEZE_MANIFEST.md",
     "authority": "SINGLE SOURCE OF TRUTH for every physics, suspension, drivetrain, art and economy constant in this project.",
@@ -101,6 +101,7 @@
     "bike_mass_kg": 105.0,
     "rider_mass_kg": 75.0,
     "total_mass_kg": 180.0,
+    "wheelbase_m": 1.45,
     "center_of_mass": [0.0, 0.0, 0.0],
     "center_of_mass_note": "SET TO ZERO BY DESIGN. The body origin IS the CoM. Geometry is authored around it. This removes the origin-vs-CoM frame ambiguity that caused the v1.0 force-offset defect.",
     "inertia_kgm2": [42.0, 47.0, 26.0],
@@ -201,7 +202,8 @@
     "yaw_angular_damping": 38.0,
     "lateral_tire_stiffness": 2200.0,
     "pivot_slide_mu_mult": 0.38,
-    "min_steer_speed_mps": 0.35
+    "min_steer_speed_mps": 0.35,
+    "max_front_steer_deg": 35.0
   },
 
   "camera": {
@@ -382,6 +384,7 @@
     "balance_derivation.static_hold_torque_at_max_lean_nm": { "unit": "Nm", "owner": "physics", "authority": "MEDIUM", "since": "1.1", "backfilled": "1.2.2 (blocker 6, tranche 1)" },
     "chassis.bike_mass_kg": { "unit": "kg", "owner": "physics", "authority": "CRITICAL", "since": "1.0", "backfilled": "1.2.2 (blocker 6, tranche 1)" },
     "chassis.rider_mass_kg": { "unit": "kg", "owner": "physics", "authority": "CRITICAL", "since": "1.0", "backfilled": "1.2.2 (blocker 6, tranche 1)" },
+    "chassis.wheelbase_m": { "unit": "m", "owner": "physics", "authority": "HIGH", "since": "1.2" },
     "chassis.total_mass_kg": { "unit": "kg", "owner": "physics", "authority": "CRITICAL", "since": "1.0", "backfilled": "1.2.2 (blocker 6, tranche 1)" },
     "chassis.center_of_mass": { "unit": "m (local vector)", "owner": "physics", "authority": "CRITICAL", "since": "1.0", "backfilled": "1.2.2 (blocker 6, tranche 1)" },
     "chassis.inertia_kgm2": { "unit": "kg\u00b7m\u00b2 (vector)", "owner": "physics", "authority": "CRITICAL", "since": "1.0", "backfilled": "1.2.2 (blocker 6, tranche 1)" },
@@ -538,6 +541,7 @@
     "social.clip_max_resolution_height": { "unit": "px", "owner": "render", "authority": "LOW", "since": "1.2", "backfilled": "1.3.0 (blocker 6, tranche 2)" },
     "social.watermark_opacity": { "unit": "ratio", "owner": "render", "authority": "LOW", "since": "1.2", "backfilled": "1.3.0 (blocker 6, tranche 2)" },
     "steering.lateral_tire_stiffness": { "unit": "N/rad", "owner": "physics", "authority": "HIGH", "since": "1.0", "backfilled": "1.3.0 (blocker 6, tranche 2)" },
+    "steering.max_front_steer_deg": { "unit": "deg", "owner": "physics", "authority": "HIGH", "since": "1.3.3" },
     "steering.min_steer_speed_mps": { "unit": "m/s", "owner": "physics", "authority": "HIGH", "since": "1.0", "backfilled": "1.3.0 (blocker 6, tranche 2)" },
     "steering.pivot_slide_mu_mult": { "unit": "ratio", "owner": "physics", "authority": "HIGH", "since": "1.0", "backfilled": "1.3.0 (blocker 6, tranche 2)" },
     "steering.steering_rake_deg": { "unit": "deg", "owner": "physics", "authority": "HIGH", "since": "1.0", "backfilled": "1.3.0 (blocker 6, tranche 2)" },

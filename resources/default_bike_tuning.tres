@@ -5,10 +5,10 @@ resource_name = "default_bike_tuning"
 metadata/generated_by = "tools/gen_tres.py"
 metadata/do_not_edit = "GENERATED from config/tuning.json. Hand-editing this file fails CI: re-run python tools/gen_tres.py. Edit tuning.json instead."
 metadata/source = "config/tuning.json"
-metadata/source_version = "1.3.3"
+metadata/source_version = "1.3.4"
 metadata/section_count = 17
-metadata/parameter_count = 213
-metadata/value_count = 243
+metadata/parameter_count = 215
+metadata/value_count = 245
 metadata/art = {
 	"bloom_cap": 1.2,
 	"bloom_threshold": 0.85,
@@ -86,6 +86,7 @@ metadata/chassis = {
 	"max_contacts_reported": 8,
 	"rider_mass_kg": 75.0,
 	"total_mass_kg": 180.0,
+	"wheelbase_m": 1.45,
 }
 metadata/decal = {
 	"allocation_policy": "prewarm in loading phase; update loop may only reposition, never allocate",
@@ -211,6 +212,7 @@ metadata/social = {
 }
 metadata/steering = {
 	"lateral_tire_stiffness": 2200.0,
+	"max_front_steer_deg": 35.0,
 	"min_steer_speed_mps": 0.35,
 	"pivot_slide_mu_mult": 0.38,
 	"steering_rake_deg": 26.5,

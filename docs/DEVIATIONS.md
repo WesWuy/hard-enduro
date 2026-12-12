@@ -1,7 +1,7 @@
 # DEVIATIONS — post-freeze change register
 
 **Opened:** 2026-12-12, at set version **1.3.1**.
-**Register version:** 1.3.3. (Set 1.3.3: D-018 to D-030 accepted and applied.)
+**Register version:** 1.3.4. (Set 1.3.4: D-031 applied. D-018 to D-030 were applied in 1.3.3.)
 
 The specification set is FROZEN (`00_HANDOVER.md`). A post-freeze change is authorised only when it is
 
@@ -257,6 +257,7 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 **Behavior:** `05_PHYSICS.md` §6 (D-022) takes `wheelbase` from `tuning.json`, but no such key exists; the value appears only in the §7.2 derivation (1.45 m). The ±35° clamp is likewise unregistered. No key was added.
 **Reason:** this pass may change no numeric tuning value, and tuning changes get their own PR (`CLAUDE.md` §3).
 **Date:** 2026-12-12
+**Status:** ACCEPTED — applied in v1.3.4: `chassis.wheelbase_m = 1.45` and `steering.max_front_steer_deg = 35.0` in `config/tuning.json`, both registered; `05_PHYSICS.md` §6 names them.
 
 ---
 
@@ -270,6 +271,6 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 
 ## Open deviations carried forward
 
-**Open:** D-031 (a tuning-only PR before M1.2); D-032 (the Phase Two template rebuild).
+**Open:** D-032 (the Phase Two template rebuild).
 
 Everything found in this pass is either fixed above or explicitly deferred to a named milestone (D-008 → next sanctioned revision; D-014, D-015 → next sanctioned revision; D-016 → M1.1; D-009, D-010 → M1.1; D-006 → when tire and trail data acquire a normative owner).

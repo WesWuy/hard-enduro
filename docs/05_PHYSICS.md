@@ -284,7 +284,7 @@ v       = max(forward_speed, min_steer_speed_mps)
 δ_front = clamp(atan(wheelbase · target_yaw_rate / v), −35°, +35°)
 ```
 
-`δ_front` rotates the front contact axes about the contact normal before step 5 solves slip. It is 0 when the front wheel is airborne. `wheelbase` is a `tuning.json` parameter, never a literal. It is not in the registry at v1.3.3; a tuning-only PR adds it and the steering clamp before M1.2 (`DEVIATIONS.md` D-031).
+`δ_front` rotates the front contact axes about the contact normal before step 5 solves slip. It is 0 when the front wheel is airborne. `wheelbase` is `chassis.wheelbase_m` and the clamp is `steering.max_front_steer_deg`, both in `tuning.json`, never literals (v1.3.4, `DEVIATIONS.md` D-031).
 
 Below `min_steer_speed_mps` the yaw response fades to a floor of 0.25× rather than zero, so a stationary pivot is still possible with the rear brake locked.
 
