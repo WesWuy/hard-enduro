@@ -20,3 +20,5 @@ __pycache__/
 
 # M0.1 test builds (M0.1_RUNBOOK.md).
 out/m0/
+# Godot Android build template, installed by the first Gradle export.
+/android/
