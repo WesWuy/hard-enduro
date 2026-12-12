@@ -60,7 +60,7 @@ means a normative source changed without a `docs/DEVIATIONS.md` entry.
 | `docs/12_ART_STANDARD.md` | 13,673 | `327ee7e757ef241be770a4242b92c98290fa789daa14077763802377d760f1a3` |
 | `docs/13_FTUE.md` | 7,687 | `4f9eebc292c384234b37ac624e9f1c6ade1c1a8505a734253682f4cce6f85370` |
 | `docs/14_CHANGELOG_v1.2.md` | 38,417 | `e8f3262de022ec36c5c2f2b3457c2b528807daa8bfafbeeeea7ff1819f6e7e2e` |
-| `docs/DEVIATIONS.md` | 13,851 | `db023481a6351444ab9dc358a7161751f7d0d156ea51159ed877c86ee212db21` |
+| `docs/DEVIATIONS.md` | 21,047 | `3f65a1d2f6480a5ef81ac296753da555318dc7ddfad57f75ff2a280308c1b114` |
 | `docs/generated/param_audit.md` | 13,908 | `1f9163b3bd745a6754910c3d87aa6dec8e25d9d65d61bc9185ad57c6c9b84543` |
 | `docs/generated/tuning.md` | 35,602 | `b34feec1d6a133672d5b1c1df7d02e0ed4b2c0483c7fff5990ae53870ff2af98` |
 | `tools/audit_spec.py` | 20,646 | `a5800b26228d6266452ff34e9bde5e7b54422a914d55ac7c778f1ca2e30ee3c5` |
@@ -79,7 +79,7 @@ means a normative source changed without a `docs/DEVIATIONS.md` entry.
 
 | File | Bytes | SHA-256 |
 | --- | --- | --- |
-| `out/Hard-Enduro-Spec-v1.3.2.docx` | 209,867 | `36697d4b876de0a8875b7b7db5b8f514cdf5562b92b5ac81ba579f68309ee914` |
+| `out/Hard-Enduro-Spec-v1.3.2.docx` | 209,867 | `2ac9ab95cf648a71bce142aa944fb49bd8d3dabf23fa0ad5afde6b660d61276b` |
 
 ---
 
