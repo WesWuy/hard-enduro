@@ -109,6 +109,20 @@ Pacific-Northwest wet roots, alpine granite, high-desert scree. Difficulty 0.20�
 **Exit:** all twelve clearable by a scripted bot; no collision holes; par times within ±10% of the bot's best; `AT-ART-VALUE-01`, `AT-ART-READ-01`, `AT-ART-MAT-01`, `AT-ART-LIGHT-01` green per biome.
 
 ### M3.2 — Android 16 KB, PAD, store bridges, iOS parity
+
+**M0.3 result, 2026-12-12: FAIL.** The stock Godot 4.4.1-stable Android export templates are 4 KB aligned. Per `02_M0_GATE.md` M0.3, the 16 KB item of this milestone is rewritten as **rebuild the Godot export template with `-Wl,-z,max-page-size=16384`**, and that work moves into Phase Two.
+
+- **Input:** `Godot_v4.4.1-stable_export_templates.tpz` from the official release, SHA-512 matching the release's `SHA512-SUMS.txt`.
+- **Method:** `PT_LOAD` `p_align` read from the ELF program headers of every `.so` in `android_release.apk`, `android_debug.apk` and both `.aar` files of `android_source.zip`. `llvm-objdump` was not used.
+- **Result:** 32 of 32 libraries have every `LOAD` segment at 2^12; none reaches 2^14.
+- **GDExtension libraries:** none vendored (D1).
+
+Output for the shipped ABI, release template:
+
+```
+LOW 2^12,2^12,2^12      android_release.apk!lib/arm64-v8a/libc++_shared.so
+LOW 2^12,2^12,2^12,2^12 android_release.apk!lib/arm64-v8a/libgodot_android.so
+```
 Apply the M0.3 result. PAD packs declared in the console. RevenueCat + Play Games + Game Center wired. iOS single bundle.
 **Exit:** alignment audit passes on the shipped `.so`; base AAB ≤ 200 MB; pack download and mount verified on internal track; four SKUs fulfil with idempotent transaction IDs; `AT-SAV-04..05`.
 

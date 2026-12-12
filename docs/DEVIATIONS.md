@@ -1,7 +1,7 @@
 # DEVIATIONS — post-freeze change register
 
 **Opened:** 2026-12-12, at set version **1.3.1**.
-**Register version:** 1.3.1.
+**Register version:** 1.3.2.
 
 The specification set is FROZEN (`00_HANDOVER.md`). A post-freeze change is authorised only when it is
 
@@ -123,6 +123,14 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 
 **Behavior:** `09_QUALITY.md` §4 lists `gdlint` as a hard-fail lint gate. CI does not run it. To be added when `src/` first holds GDScript (M1.1).
 **Reason:** `gdlint` comes from `gdtoolkit`, a new dependency, and this milestone allows GUT only.
+**Date:** 2026-12-12
+
+---
+
+## D-017 — M0.3 failed: the stock export template is not 16 KB aligned
+
+**Behavior:** `10_MILESTONES.md` M3.2 now records the M0.3 result and output, and the consequence defined in `02_M0_GATE.md`: rebuild the export template, moved into Phase Two. `11_RISKS.md` R3 and Q2 are updated to match. Set bumped 1.3.1 -> 1.3.2. No tuning value or gate changed.
+**Reason:** M0.3 acceptance requires the result and command output to be recorded in `10_MILESTONES.md` M3.2 before Phase One begins.
 **Date:** 2026-12-12
 
 ---
