@@ -3,6 +3,7 @@
 
 # This file carries the rules, so it obeys them too.
 .gitattributes  text eol=lf
+.gitignore      text eol=lf
 
 # Explicit text types: always LF in the repository and in the working tree.
 *.gd      text eol=lf
@@ -18,6 +19,11 @@
 *.sh      text eol=lf
 *.csv     text eol=lf
 *.txt     text eol=lf
+
+# Engine-generated text metadata. A stray CR in a .uid file corrupts the resource
+# UID it records, so these are not "text by accident" — they must be LF.
+*.uid     text eol=lf
+*.import  text eol=lf
 
 # Generated artifacts: LF, regenerated, never hand-edited.
 docs/generated/*.md  text eol=lf
@@ -40,3 +46,10 @@ docs/generated/*     text eol=lf
 *.keystore   binary
 *.jks        binary
 export_credentials.cfg  binary
+
+# Vendored third-party code is committed verbatim: no LFS, no diff driver, no
+# merge driver. LFS is for authored binary assets; the icons and fonts in this
+# tree are vendor payload that must stay byte-identical to the upstream tag.
+# Recorded in docs/DEVIATIONS.md D-012. This rule must stay last: it overrides
+# the *.png / *.ttf LFS rules above by being more specific and later.
+addons/gut/**  -filter -diff -merge -text
