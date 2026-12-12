@@ -10,7 +10,7 @@ Ranked by *cost if wrong* × *probability*, not by how interesting the engineeri
 |---|---|---|---|---|---|
 | R1 | **Control ergonomics fail.** No variant is playable for 3 minutes on a bumpy trail. | M | Fatal | M0.1 with 5 variants and a numeric decision rule; halt if < 60% | **Open, blocking** |
 | R2 | **Retention never materialises.** Physics demo, not a game. | M | Fatal | M0.4 gates; daily trial; rival ghosts; no content-only fixes | Open |
-| R3 | **16 KB alignment requires an engine rebuild** discovered at M3.2. | M | Severe | M0.3 audit before Phase One | **Open, 1 h to resolve** |
+| R3 | **16 KB alignment requires an engine rebuild** discovered at M3.2. | M | Severe | M0.3 audit before Phase One | **Materialised 2026-12-12: M0.3 failed. Template rebuild moved to Phase Two** |
 | R4 | Gyro frame is not what anyone assumed; input layer needs rework. | M | High | M0.2 frozen table | **Open, 2 h to resolve** |
 | R5 | 60 FPS on Min-tier is unreachable with 180 kg Jolt bodies + 2 shapecasts. | M | High | Tier ladder; 60 Hz physics; M1.4 device profile before content | Open |
 | R6 | Front-wheel loft is untunable — the pop couple does not produce a controllable arc. | M | High | **v1.2:** corrected band is 1300–2200 Nm (was 900–1500). Chosen 1800 Nm / 0.45 s gives a 0.41 s lift. AT-WHL-01/04 at M1.3 decides. | Open |
@@ -60,7 +60,7 @@ R10 is not "hire artists". It is a choice between three options, each of which c
 | # | Question | Blocks | Owner | Status |
 |---|---|---|---|---|
 | Q1 | Which control variant ships? | everything | — | open |
-| Q2 | Does the stock 4.4 export template meet 16 KB alignment? | M3.2 | — | open |
+| Q2 | Does the stock 4.4 export template meet 16 KB alignment? | M3.2 | — | **ANSWERED 2026-12-12: no, 4 KB.** See `10_MILESTONES.md` M3.2 |
 | Q3 | What frame does `Input.get_gravity()` report in landscape? | input layer | — | open |
 | Q4 | Is a 125cc two-stroke rideable on the 30° ramp with realistic gearing? | first-hour experience | physics | **ANSWERED at v1.2** — see §3.1 |
 | Q5 | Does the ribbon cross-section produce a trail, or a surface with invisible lips? | M2.2 | — | open |
