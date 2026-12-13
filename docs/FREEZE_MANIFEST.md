@@ -52,7 +52,7 @@ means a normative source changed without a `docs/DEVIATIONS.md` entry.
 | `docs/01_DECISIONS.md` | 11,404 | `34e627428c7fb40385babc750f8a73154f760811e79fd779875103d0fa2323f5` |
 | `docs/02_M0_GATE.md` | 9,630 | `87c74db581721b79ca559f57a563e1d745065f5063118f98523b0474bd2451c9` |
 | `docs/03_CONTROLS.md` | 12,926 | `a08a51b505faa8263a62eaea2eddc65af614b6198657f459351928a182a3e6e7` |
-| `docs/04_PLATFORM.md` | 13,445 | `4ce727f17542cd62ce9adc1600211a0780bfda3aa0f3fbb2f1089af9e183513e` |
+| `docs/04_PLATFORM.md` | 13,469 | `5c00cee9f00b4600787a4e29a2d6ec252c62a8011042d446f4e63ed968ee9775` |
 | `docs/05_PHYSICS.md` | 45,483 | `340b1146b0c2e4de6ccc622b820017d4aba1eb3f938fa37f4b2dce7b99b35d93` |
 | `docs/06_WORLD.md` | 15,724 | `ab0feaf4ef733025f622dfb017dc4e213c2c335bfd9e15f7fd87c8e63bd08be8` |
 | `docs/07_PROGRESSION.md` | 17,587 | `38f36771798ffff66c996dff7ebb58c415d711616faf693168b7a4c627d3a129` |
@@ -82,7 +82,7 @@ means a normative source changed without a `docs/DEVIATIONS.md` entry.
 
 | File | Bytes | SHA-256 |
 | --- | --- | --- |
-| `out/Hard-Enduro-Spec-v1.3.5.docx` | 214,354 | `c96a8c343a98a278b76926fcd9f93ff2580a46e7908f4528cb97a598c271cd5a` |
+| `out/Hard-Enduro-Spec-v1.3.5.docx` | 214,362 | `2a5835c29923f4efbe0d677bdc34ef30ae24777f14ad34648b7a1d9b8dab97ad` |
 
 ---
 
