@@ -46,14 +46,78 @@ jobs:
           unzip -j -o templates.tpz "templates/ios.zip" "templates/version.txt" -d "$TEMPLATES"
           cat "$TEMPLATES/version.txt"
 
-      - name: Inject placeholder team ID (unsigned build only)
+      - name: Prepare export preset (team ID + generated icons)
         run: |
           set -euo pipefail
-          # Godot refuses to export an iOS preset with an empty App Store Team ID.
-          # Any 10-character value passes validation; CODE_SIGNING_ALLOWED=NO
-          # means it never reaches a signing step. The repo preset stays empty.
-          sed -i '' -e 's|application/app_store_team_id=""|application/app_store_team_id="XXXXXXXXXX"|g' export_presets.cfg
-          grep -n "app_store_team_id" export_presets.cfg
+          python3 - <<'PY'
+          import os, re, struct, zlib
+
+          # Godot 4.4.1 refuses to export an iOS preset with an empty App Store
+          # Team ID, and validates every app-icon slot (an empty slot is a hard
+          # error). Neither is part of this workflow's purpose, so both are
+          # satisfied here at build time: a 10-char placeholder team id (the
+          # build is unsigned; CODE_SIGNING_ALLOWED=NO keeps it out of signing)
+          # and flat placeholder icons at the exact required sizes.
+          sizes = {
+              "iphone_120x120": (120, 120), "iphone_180x180": (180, 180),
+              "ipad_76x76": (76, 76), "ipad_152x152": (152, 152), "ipad_167x167": (167, 167),
+              "app_store_1024x1024": (1024, 1024),
+              "settings_58x58": (58, 58), "settings_87x87": (87, 87),
+              "notification_20x20": (20, 20), "notification_40x40": (40, 40), "notification_60x60": (60, 60),
+              "spotlight_40x40": (40, 40), "spotlight_80x80": (80, 80),
+          }
+
+          def write_png(path, w, h, rgb=(24, 24, 24)):
+              raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+              def chunk(t, d):
+                  c = t + d
+                  return struct.pack(">I", len(d)) + c + struct.pack(">I", zlib.crc32(c) & 0xFFFFFFFF)
+              png = (b"\x89PNG\r\n\x1a\n"
+                     + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress(raw, 9))
+                     + chunk(b"IEND", b""))
+              with open(path, "wb") as f:
+                  f.write(png)
+
+          os.makedirs("assets/icons/ios", exist_ok=True)
+          for name, (w, h) in sizes.items():
+              write_png(f"assets/icons/ios/{name}.png", w, h)
+
+          lines = open("export_presets.cfg", encoding="utf-8").read().splitlines()
+          platforms = {}
+          for i, line in enumerate(lines):
+              m = re.match(r"\[preset\.(\d+)\]$", line.strip())
+              if m:
+                  for j in range(i + 1, len(lines)):
+                      s = lines[j].strip()
+                      if s.startswith("["):
+                          break
+                      if s.startswith("platform="):
+                          platforms[m.group(1)] = s.split("=", 1)[1].strip().strip('"')
+                          break
+
+          insert_at = {}
+          for i, line in enumerate(lines):
+              m = re.match(r"\[preset\.(\d+)\.options\]", line.strip())
+              if not m or platforms.get(m.group(1)) != "iOS":
+                  continue
+              end = len(lines)
+              for j in range(i + 1, len(lines)):
+                  if lines[j].strip().startswith("["):
+                      end = j
+                      break
+              insert_at[end] = [f'icons/{name}="res://assets/icons/ios/{name}.png"' for name in sizes]
+
+          for end in sorted(insert_at, reverse=True):
+              lines[end:end] = insert_at[end]
+
+          out = "\n".join(lines) + "\n"
+          out = out.replace('application/app_store_team_id=""',
+                            'application/app_store_team_id="XXXXXXXXXX"')
+          open("export_presets.cfg", "w", encoding="utf-8").write(out)
+          print("iOS preset blocks patched:", [k for k, v in platforms.items() if v == "iOS"])
+          PY
+          grep -n "icons/settings_58x58\|app_store_team_id" export_presets.cfg
 
       - name: Import and export the Xcode project
         run: |
