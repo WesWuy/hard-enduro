@@ -1,7 +1,7 @@
 # DEVIATIONS — post-freeze change register
 
 **Opened:** 2026-12-12, at set version **1.3.1**.
-**Register version:** 1.3.4. (Set 1.3.4: D-031 applied. D-018 to D-030 were applied in 1.3.3.)
+**Register version:** 1.3.5. (Set 1.3.5: D-033 applied. D-031 applied in 1.3.4; D-018 to D-030 in 1.3.3.)
 
 The specification set is FROZEN (`00_HANDOVER.md`). A post-freeze change is authorised only when it is
 
@@ -269,8 +269,18 @@ An entry that cannot fill all three fields is not a deviation; it is an opinion,
 
 ---
 
+## D-033 — M0.2 Android capture: the lateral sign flips with the landscape pose; the game locks to one landscape
+
+**Behavior:** Captured on a HUAWEI LYA-L0C (2340×1080), 2026-12-12/13. Attitudes 1–5 are consistent: the flat attitudes read (0, 0, −9.8); attitude 5 (landscape-left, right short edge 45° down) reads `gravity.x = +6.93`. Attitude 6 (landscape-right, right edge 45° down) reads `gravity.x = −6.75`. `DisplayServer.screen_get_orientation()` reports 4 (SENSOR_LANDSCAPE, the requested mode) for both physical poses and the window stays 2340×1080, so the app has no signal that distinguishes the two landscape rotations. A single `lateral_axis` per platform cannot describe both.
+**Decision:** the game locks to one landscape — `display/window/handheld/orientation = 0` (fixed landscape, not sensor). `04_PLATFORM.md` §3 amended. The Android axis is `[1, 0, 0]` (attitude 5's sign). Attitude 6 is unreachable in play; it stays in `tests/unit/gyro_mapping_rows.json` as evidence and `test_gyro_mapping.gd` does not assert it.
+**Reason:** a fixed landscape keeps the single-axis remap, needs no native rotation signal, and matches "landscape locked" in §3. `sensor_landscape` cannot be supported by the single-axis model on Android.
+**Date:** 2026-12-13
+**Status:** ACCEPTED — applied in v1.3.5. iOS half of the table still pending (Mac session).
+
+---
+
 ## Open deviations carried forward
 
-**Open:** D-032 (the Phase Two template rebuild).
+**Open:** D-032 (the Phase Two template rebuild); D-026 (iOS half of the M0.2 table pending).
 
 Everything found in this pass is either fixed above or explicitly deferred to a named milestone (D-008 → next sanctioned revision; D-014, D-015 → next sanctioned revision; D-016 → M1.1; D-009, D-010 → M1.1; D-006 → when tire and trail data acquire a normative owner).

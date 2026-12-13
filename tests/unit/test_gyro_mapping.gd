@@ -19,6 +19,11 @@ func test_every_row_of_the_frozen_table() -> void:
 	assert_eq(rows.size(), 12, "2 platforms x 6 attitudes")
 	for row in rows:
 		var label := "%s attitude %d" % [row.platform, row.attitude]
+		# v1.3.5 (D-033): the game locks to one landscape, so attitude 6 (the other
+		# landscape rotation) is unreachable in play. It stays in the rows file as
+		# evidence; it is not asserted.
+		if row.attitude == 6:
+			continue
 		if row.gravity == null or not table.has(row.platform):
 			fail_test("TODO %s: no device reading yet. Run M0.2." % label)
 			continue

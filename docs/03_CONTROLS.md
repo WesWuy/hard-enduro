@@ -80,7 +80,7 @@ gravity_screen = _remap_device_gravity_to_screen(Input.get_gravity())
 
 `_remap_device_gravity_to_screen()` is generated from the frozen M0.2 table, which must be pasted here before implementation. It may be an identity function — that is a valid and useful result, and must be *recorded*, not assumed.
 
-The table covers all six attitudes of `02_M0_GATE.md` §M0.2 for each platform (Android and iOS). Attitudes 5 and 6 (right edge 45° down, one per landscape) fix the lateral axis and its sign (v1.3.3, D-029).
+The table covers the five reachable attitudes of `02_M0_GATE.md` §M0.2 for each platform (Android and iOS). The game locks to one landscape (v1.3.5, D-033), so attitude 6 — the other landscape rotation — is unreachable in play and is recorded as evidence only. Attitude 5 (right edge 45° down) fixes the lateral axis and its sign (v1.3.3, D-029).
 
 **No agent may implement a remap from first principles.** The table is the contract; `tests/unit/test_gyro_mapping.gd` reproduces every row.
 

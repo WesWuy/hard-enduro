@@ -124,7 +124,7 @@ Development happens on **Windows (PowerShell)**; CI runs on **Linux**. Both must
 ## 3. Export & store rollout
 
 ### Phase A — Android first
-Google Play Internal → Closed Testing. Signed AAB, `arm64-v8a` only. `targetSdk = 35`, `minSdk = 24`, NDK r27+, `useLegacyPackaging = false`. Landscape locked (`sensor_landscape`), permissions limited to network state + sensors.
+Google Play Internal → Closed Testing. Signed AAB, `arm64-v8a` only. `targetSdk = 35`, `minSdk = 24`, NDK r27+, `useLegacyPackaging = false`. Landscape locked (`display/window/handheld/orientation = 0`, fixed landscape, not sensor — v1.3.5, D-033), permissions limited to network state + sensors.
 
 ### Phase B — iOS / iPadOS
 iOS 17.0+, universal device family, landscape both orientations, `NSMotionUsageDescription`, Metal. **Single bundle, no ODR (D5).**
