@@ -1,0 +1,87 @@
+name: iOS unsigned IPA (M0.2 logger)
+
+# Manual, one-shot: builds an UNSIGNED .ipa for Sideloadly (Windows PC).
+# macOS runners bill at 10x — dispatch deliberately, never on push.
+# The unsigned IPA cannot install by itself; Sideloadly re-signs it with the
+# user's Apple ID (free account: 7-day certificate).
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or SHA to export (must contain the 'iOS M0.2' preset)"
+        required: true
+        default: "m0.2-gyro-spike"
+      preset:
+        description: "Godot export preset name"
+        required: true
+        default: "iOS M0.2"
+
+concurrency:
+  group: ios-unsigned-ipa
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout ${{ inputs.ref }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Install Godot 4.4.1 and iOS export templates
+        run: |
+          set -euo pipefail
+          curl -fsSL -o godot.zip \
+            "https://github.com/godotengine/Godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_macos.universal.zip"
+          unzip -q godot.zip
+          sudo mv Godot.app /Applications/Godot.app
+          /Applications/Godot.app/Contents/MacOS/Godot --version
+          curl -fsSL -o templates.tpz \
+            "https://github.com/godotengine/Godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz"
+          TEMPLATES="$HOME/Library/Application Support/Godot/export_templates/4.4.1.stable"
+          mkdir -p "$TEMPLATES"
+          unzip -j -o templates.tpz "templates/ios.zip" "templates/version.txt" -d "$TEMPLATES"
+          cat "$TEMPLATES/version.txt"
+
+      - name: Import and export the Xcode project
+        run: |
+          set -euo pipefail
+          /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import --quit
+          mkdir -p build/ios
+          /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-debug "${{ inputs.preset }}" build/ios/
+          ls -la build/ios
+
+      - name: xcodebuild (unsigned)
+        run: |
+          set -euo pipefail
+          cd build/ios
+          PROJECT="$(ls -d *.xcodeproj | head -1)"
+          TARGET="$(basename "$PROJECT" .xcodeproj)"
+          echo "project=$PROJECT target=$TARGET"
+          xcodebuild -list -project "$PROJECT" || true
+          xcodebuild -project "$PROJECT" -target "$TARGET" -sdk iphoneos -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            IPHONEOS_DEPLOYMENT_TARGET=17.0 build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP="$(find build/ios -name '*.app' -maxdepth 5 -type d | head -1)"
+          test -n "$APP"
+          echo "app=$APP"
+          rm -rf Payload unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry unsigned.ipa Payload
+          unzip -l unsigned.ipa | head -20
+          ls -la unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hard-enduro-m02-unsigned-ipa
+          path: unsigned.ipa
+          if-no-files-found: error
