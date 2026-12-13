@@ -4,6 +4,16 @@ name: iOS unsigned IPA (M0.2 logger)
 # macOS runners bill at 10x — dispatch deliberately, never on push.
 # The unsigned IPA cannot install by itself; Sideloadly re-signs it with the
 # user's Apple ID (free account: 7-day certificate).
+#
+# Godot 4.4.1 iOS export notes (platform/ios/export/export_plugin.cpp):
+# - The Xcode project is named after the export path's file stem, so the path
+#   must be a FILE (build/ios/HEM02.ipa), never a directory.
+# - With application/export_project_only=false the exporter runs its own
+#   xcodebuild archive, which needs a real signing identity. We set it true
+#   and build the project ourselves with signing disabled.
+# - The exporter ad-hoc signs template dylibs, so the debug identity must be
+#   "-"; otherwise it falls back to "iPhone Developer" and fails.
+# - Every icon slot is validated; empty slots are a hard error.
 
 on:
   workflow_dispatch:
@@ -20,6 +30,9 @@ on:
 concurrency:
   group: ios-unsigned-ipa
   cancel-in-progress: false
+
+env:
+  APP_NAME: HEM02
 
 jobs:
   build:
@@ -46,7 +59,7 @@ jobs:
           unzip -j -o templates.tpz "templates/ios.zip" "templates/version.txt" -d "$TEMPLATES"
           cat "$TEMPLATES/version.txt"
 
-      - name: Prepare export preset (team ID + generated icons)
+      - name: Prepare export preset (team ID, icons, project-only, ad-hoc signing)
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -74,6 +87,11 @@ jobs:
               "spotlight_40x40": (40, 40), "spotlight_80x80": (80, 80),
               "spotlight_120x120": (120, 120),
           }
+          extra = [
+              "application/export_project_only=true",
+              'application/code_sign_identity_debug="-"',
+              "application/targeted_device_family=2",
+          ]
 
           def write_png(path, w, h, rgb=(24, 24, 24)):
               raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
@@ -114,7 +132,10 @@ jobs:
                   if lines[j].strip().startswith("["):
                       end = j
                       break
-              insert_at[end] = [f'icons/{name}="res://assets/icons/ios/{name}.png"' for name in sizes]
+              present = {ln.split("=", 1)[0].strip() for ln in lines[i:end] if "=" in ln}
+              add = [f'icons/{name}="res://assets/icons/ios/{name}.png"' for name in sizes]
+              add += [ln for ln in extra if ln.split("=", 1)[0] not in present]
+              insert_at[end] = add
 
           for end in sorted(insert_at, reverse=True):
               lines[end:end] = insert_at[end]
@@ -125,32 +146,28 @@ jobs:
           open("export_presets.cfg", "w", encoding="utf-8").write(out)
           print("iOS preset blocks patched:", [k for k, v in platforms.items() if v == "iOS"])
           PY
-          grep -n "icons/settings_58x58\|app_store_team_id" export_presets.cfg
+          grep -n "export_project_only\|code_sign_identity_debug\|targeted_device_family\|app_store_team_id\|icons/settings_58x58" export_presets.cfg
 
       - name: Import and export the Xcode project
         run: |
           set -euo pipefail
           /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import --quit
           mkdir -p build/ios
-          /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-debug "${{ inputs.preset }}" build/ios/
+          /Applications/Godot.app/Contents/MacOS/Godot --headless --path .  --export-debug "${{ inputs.preset }}" "build/ios/${APP_NAME}.ipa"
           ls -la build/ios
+          test -d "build/ios/${APP_NAME}.xcodeproj"
 
       - name: xcodebuild (unsigned)
         run: |
           set -euo pipefail
-          cd build/ios
-          PROJECT="$(ls -d *.xcodeproj | head -1)"
-          TARGET="$(basename "$PROJECT" .xcodeproj)"
-          echo "project=$PROJECT target=$TARGET"
+          PROJECT="build/ios/${APP_NAME}.xcodeproj"
           xcodebuild -list -project "$PROJECT" || true
-          xcodebuild -project "$PROJECT" -target "$TARGET" -sdk iphoneos -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            IPHONEOS_DEPLOYMENT_TARGET=17.0 build
+          xcodebuild -project "$PROJECT" -scheme "${APP_NAME}"             -sdk iphoneos -configuration Debug             -destination 'generic/platform=iOS'             -derivedDataPath build/ios/dd             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""             IPHONEOS_DEPLOYMENT_TARGET=17.0 build
 
       - name: Package unsigned IPA
         run: |
           set -euo pipefail
-          APP="$(find build/ios -name '*.app' -maxdepth 5 -type d | head -1)"
+          APP="$(find build/ios/dd/Build/Products -name '*.app' -maxdepth 4 -type d | head -1)"
           test -n "$APP"
           echo "app=$APP"
           rm -rf Payload unsigned.ipa
