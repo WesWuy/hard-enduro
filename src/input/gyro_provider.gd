@@ -4,7 +4,11 @@ extends TouchProvider
 ## The orientation remap is data from M0.2 (src/m0/gyro_remap.json). Without a row for this
 ## platform there is no steering: 03_CONTROLS.md 4.1 forbids guessing the axis.
 
-var lateral_axis := Vector3.ZERO
+## Sentinel: there is no measured row for this platform.
+const NO_GYRO := NAN
+
+var _table: Dictionary = {}
+var _platform := ""
 var gravity_source: Callable = func() -> Vector3: return Input.get_gravity()
 var _neutral := 0.0
 var _neutral_sum := 0.0
@@ -14,16 +18,26 @@ var _idle := 0.0
 var _filtered := 0.0
 
 
+## 03_CONTROLS.md 4.1: a literal lookup of the frozen M0.2 table (src/m0/gyro_remap.json).
+## Returns the lateral component in m/s^2, positive toward the rider's right, or NO_GYRO.
+static func _remap_device_gravity_to_screen(table: Dictionary, platform: String, gravity: Vector3) -> float:
+	var axis: Array = table.get(platform, {}).get("lateral_axis", [])
+	if axis.is_empty():
+		push_error("NO GYRO: gyro_remap.json has no lateral_axis for %s. Run M0.2 (M0.1_RUNBOOK.md)." % platform)
+		return NO_GYRO
+	return gravity.dot(Vector3(axis[0], axis[1], axis[2]))
+
+
 func load_remap(table: Dictionary, platform: String) -> bool:
-	if not table.has(platform):
+	if is_nan(_remap_device_gravity_to_screen(table, platform, Vector3.ZERO)):
 		return false
-	var a: Array = table[platform]["lateral_axis"]
-	lateral_axis = Vector3(a[0], a[1], a[2])
+	_table = table
+	_platform = platform
 	return true
 
 
 func available() -> bool:
-	return lateral_axis != Vector3.ZERO
+	return _platform != ""
 
 
 func reset() -> void:
@@ -43,7 +57,7 @@ func steer(delta: float, telemetry: Dictionary) -> float:
 		return 0.0
 	var ri: Dictionary = tuning.rider_input
 	var g: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-	var lateral: float = (gravity_source.call() as Vector3).dot(lateral_axis)
+	var lateral := _remap_device_gravity_to_screen(_table, _platform, gravity_source.call())
 	_idle = 0.0 if controls.touching() else _idle + delta
 	if _idle >= ri.recenter_auto_idle_s:
 		_idle = 0.0

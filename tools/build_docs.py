@@ -48,7 +48,7 @@ DOC_ORDER = [
     "14_CHANGELOG_v1.2.md",
 ]
 
-VERSION = "v1.3.4"
+VERSION = "v1.3.5"
 
 MONO = "Consolas"
 BODY = "Calibri"

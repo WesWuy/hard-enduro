@@ -84,7 +84,7 @@ Test D with gyro steering **and** stick steering as D₁ and D₂. That is five 
 | 5 | Landscape-left, right edge 45° down |
 | 6 | Landscape-right, right edge 45° down |
 
-Attitudes 1 to 4 give no sideways roll, so they cannot show the lateral axis; 5 and 6 do (v1.3.3, D-029).
+Attitudes 1 to 4 give no sideways roll, so they cannot show the lateral axis; 5 and 6 do (v1.3.3, D-029). The game locks to one landscape (v1.3.5, D-033): attitude 6 (the other landscape rotation) is unreachable in play. Record it as evidence, do not assert it; the frozen table is five attitudes per platform.
 
 Run on one Android device and one iPhone. Also test with auto-rotate locked both ways.
 

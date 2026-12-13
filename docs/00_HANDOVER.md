@@ -1,8 +1,8 @@
 # 00 — Handover Guide
 
 **Project:** Hard Enduro — mobile technical trail climbing (Godot 4.4.x)
-**Doc set version:** 1.3.4
-**Status:** **FROZEN v1.3.4** — Phase One construction may proceed upon M0 closure (`docs/02_M0_GATE.md`). Any post-freeze change requires a deviations entry in `DEVIATIONS.md` and a version bump.
+**Doc set version:** 1.3.5
+**Status:** **FROZEN v1.3.5** — Phase One construction may proceed upon M0 closure (`docs/02_M0_GATE.md`). Any post-freeze change requires a deviations entry in `DEVIATIONS.md` and a version bump.
 **Supersedes:** `Hard Enduro Game - GDD & Technical Architecture.docx` (v1.0); this set (v1.1, v1.2.0, v1.2.1, v1.2.2, v1.3.0)
 **Freeze manifest:** `docs/FREEZE_MANIFEST.md` — SHA-256 of every file in the set.
 **v1.2 changes:** see `14_CHANGELOG_v1.2.md` — thirteen directives, five flagged conflicts, one question answered.

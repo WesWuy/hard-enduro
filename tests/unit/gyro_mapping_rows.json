@@ -1,0 +1,98 @@
+[
+  {
+    "platform": "Android",
+    "attitude": 1,
+    "gravity": [
+      -0.3231,
+      -0.4303,
+      -9.7917
+    ],
+    "lateral_mps2": 0.0
+  },
+  {
+    "platform": "Android",
+    "attitude": 2,
+    "gravity": [
+      -0.2941,
+      -7.4136,
+      6.4112
+    ],
+    "lateral_mps2": 0.0
+  },
+  {
+    "platform": "Android",
+    "attitude": 3,
+    "gravity": [
+      -0.283,
+      -0.5525,
+      -9.7866
+    ],
+    "lateral_mps2": 0.0
+  },
+  {
+    "platform": "Android",
+    "attitude": 4,
+    "gravity": [
+      -0.0005,
+      -0.1121,
+      -9.806
+    ],
+    "lateral_mps2": 0.0
+  },
+  {
+    "platform": "Android",
+    "attitude": 5,
+    "gravity": [
+      6.9335,
+      -0.9151,
+      -6.8742
+    ],
+    "lateral_mps2": 6.94
+  },
+  {
+    "platform": "Android",
+    "attitude": 6,
+    "gravity": [
+      -6.7502,
+      -0.5649,
+      -7.0911
+    ],
+    "lateral_mps2": 6.94
+  },
+  {
+    "platform": "iOS",
+    "attitude": 1,
+    "gravity": null,
+    "lateral_mps2": 0.0
+  },
+  {
+    "platform": "iOS",
+    "attitude": 2,
+    "gravity": null,
+    "lateral_mps2": 0.0
+  },
+  {
+    "platform": "iOS",
+    "attitude": 3,
+    "gravity": null,
+    "lateral_mps2": 0.0
+  },
+  {
+    "platform": "iOS",
+    "attitude": 4,
+    "gravity": null,
+    "lateral_mps2": 0.0
+  },
+  {
+    "platform": "iOS",
+    "attitude": 5,
+    "gravity": null,
+    "lateral_mps2": 6.94
+  },
+  {
+    "platform": "iOS",
+    "attitude": 6,
+    "gravity": null,
+    "lateral_mps2": 6.94
+  }
+]
