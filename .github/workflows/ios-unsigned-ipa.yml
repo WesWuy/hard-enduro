@@ -46,6 +46,15 @@ jobs:
           unzip -j -o templates.tpz "templates/ios.zip" "templates/version.txt" -d "$TEMPLATES"
           cat "$TEMPLATES/version.txt"
 
+      - name: Inject placeholder team ID (unsigned build only)
+        run: |
+          set -euo pipefail
+          # Godot refuses to export an iOS preset with an empty App Store Team ID.
+          # Any 10-character value passes validation; CODE_SIGNING_ALLOWED=NO
+          # means it never reaches a signing step. The repo preset stays empty.
+          sed -i '' -e 's|application/app_store_team_id=""|application/app_store_team_id="XXXXXXXXXX"|g' export_presets.cfg
+          grep -n "app_store_team_id" export_presets.cfg
+
       - name: Import and export the Xcode project
         run: |
           set -euo pipefail
